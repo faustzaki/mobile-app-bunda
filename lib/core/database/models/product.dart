@@ -1,5 +1,4 @@
-import 'package:isar/isar.dart';
-import 'category.dart';
+import 'package:isar_community/isar.dart';
 
 part 'product.g.dart';
 
@@ -16,6 +15,4 @@ class Product {
 
   @Index()
   late String unit;
-
-  final category = IsarLink<Category>();
 }

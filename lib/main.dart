@@ -1,28 +1,95 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isar_community/isar.dart';
+
 import 'core/theme/app_theme.dart';
 import 'core/database/isar_service.dart';
+
+// Repositories & Data Sources
+import 'features/stock/data/datasources/stock_local_data_source.dart';
+import 'features/stock/data/repositories/stock_repository_impl.dart';
+import 'features/stock/domain/repositories/stock_repository.dart';
+
+// Use Cases
+import 'features/stock/domain/usecases/get_products.dart';
+import 'features/stock/domain/usecases/add_product.dart';
+import 'features/stock/domain/usecases/update_product.dart';
+import 'features/stock/domain/usecases/delete_product.dart';
+import 'features/stock/domain/usecases/update_stock.dart';
+
+// Presentation
+import 'features/stock/presentation/cubit/stock_cubit.dart';
+import 'features/stock/presentation/pages/produk_daftar_page.dart';
+
+// Transaction Modules
+import 'features/transaction/data/datasources/transaction_local_data_source.dart';
+import 'features/transaction/data/repositories/transaction_repository_impl.dart';
+import 'features/transaction/domain/repositories/transaction_repository.dart';
+import 'features/transaction/domain/usecases/get_transactions.dart';
+import 'features/transaction/domain/usecases/record_transaction.dart';
+import 'features/transaction/presentation/cubit/transaction_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
   // Initialize Isar DB
   final isarService = IsarService();
-  await isarService.db;
+  final isar = await isarService.db;
 
-  runApp(const BundaApp());
+  runApp(BundaApp(isar: isar));
 }
 
 class BundaApp extends StatelessWidget {
-  const BundaApp({super.key});
+  final Isar isar;
+
+  const BundaApp({super.key, required this.isar});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Bunda+',
-      theme: AppTheme.lightTheme,
-      home: const Scaffold(
-        body: Center(
-          child: Text('Bunda+ Init Successful!'),
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<StockLocalDataSource>(
+          create: (context) => StockLocalDataSourceImpl(isar),
+        ),
+        RepositoryProvider<StockRepository>(
+          create: (context) => StockRepositoryImpl(
+            context.read<StockLocalDataSource>(),
+          ),
+        ),
+        RepositoryProvider<TransactionLocalDataSource>(
+          create: (context) => TransactionLocalDataSourceImpl(isar),
+        ),
+        RepositoryProvider<TransactionRepository>(
+          create: (context) => TransactionRepositoryImpl(
+            context.read<TransactionLocalDataSource>(),
+          ),
+        ),
+        // Use cases can be provided dynamically or through a simple locator
+        // For simplicity, we create them inside BlocProvider below
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<StockCubit>(
+            create: (context) => StockCubit(
+              getProductsUseCase: GetProducts(context.read<StockRepository>()),
+              addProductUseCase: AddProduct(context.read<StockRepository>()),
+              updateProductUseCase: UpdateProduct(context.read<StockRepository>()),
+              deleteProductUseCase: DeleteProduct(context.read<StockRepository>()),
+              updateStockUseCase: UpdateStock(context.read<StockRepository>()),
+            ),
+          ),
+          BlocProvider<TransactionCubit>(
+            create: (context) => TransactionCubit(
+              getTransactionsUseCase: GetTransactions(context.read<TransactionRepository>()),
+              recordTransactionUseCase: RecordTransaction(context.read<TransactionRepository>()),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          title: 'Bunda+',
+          theme: AppTheme.lightTheme,
+          home: const ProdukDaftarPage(),
+          debugShowCheckedModeBanner: false,
         ),
       ),
     );

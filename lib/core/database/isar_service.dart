@@ -1,7 +1,6 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'models/category.dart';
 import 'models/product.dart';
 import 'models/stock_log.dart';
 import 'models/transaction.dart';
@@ -20,7 +19,6 @@ class IsarService {
     if (Isar.instanceNames.isEmpty) {
       return await Isar.open(
         [
-          CategorySchema,
           ProductSchema,
           StockLogSchema,
           TransactionSchema,
