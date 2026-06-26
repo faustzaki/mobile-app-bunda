@@ -1,0 +1,36 @@
+import 'package:isar/isar.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'models/category.dart';
+import 'models/product.dart';
+import 'models/stock_log.dart';
+import 'models/transaction.dart';
+import 'models/chat_message.dart';
+
+class IsarService {
+  late Future<Isar> db;
+
+  IsarService() {
+    db = openDB();
+  }
+
+  Future<Isar> openDB() async {
+    final dir = await getApplicationDocumentsDirectory();
+    
+    if (Isar.instanceNames.isEmpty) {
+      return await Isar.open(
+        [
+          CategorySchema,
+          ProductSchema,
+          StockLogSchema,
+          TransactionSchema,
+          ChatMessageSchema,
+        ],
+        directory: dir.path,
+        inspector: true,
+      );
+    }
+    
+    return Future.value(Isar.getInstance());
+  }
+}
