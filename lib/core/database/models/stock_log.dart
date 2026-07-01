@@ -3,6 +3,13 @@ import 'product.dart';
 
 part 'stock_log.g.dart';
 
+enum StockLogType {
+  stockIn,
+  stockOut,
+  adjustment,
+  sale,
+}
+
 @collection
 class StockLog {
   Id id = Isar.autoIncrement;
@@ -12,7 +19,8 @@ class StockLog {
   @Index()
   late DateTime timestamp;
 
-  late String type;
+  @enumerated
+  late StockLogType type;
   
   double quantity = 0.0;
   

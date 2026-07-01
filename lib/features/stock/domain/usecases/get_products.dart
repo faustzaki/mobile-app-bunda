@@ -6,7 +6,7 @@ class GetProducts {
 
   GetProducts(this.repository);
 
-  Future<List<Product>> call() async {
-    return await repository.getProducts();
+  Future<List<Product>> call({DateTime? date}) async {
+    return await repository.getProducts(date: date);
   }
 }

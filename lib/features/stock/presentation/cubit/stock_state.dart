@@ -1,4 +1,5 @@
 import '../../../../core/database/models/product.dart';
+import '../../../../core/database/models/stock_log.dart';
 
 abstract class StockState {
   const StockState();
@@ -17,7 +18,21 @@ class StockLoaded extends StockState {
 class StockError extends StockState {
   final String message;
 
-  const StockError(this.message);
+  StockError(this.message);
+}
+
+class StockLogsLoading extends StockState {}
+
+class StockLogsLoaded extends StockState {
+  final List<StockLog> logs;
+
+  StockLogsLoaded(this.logs);
+}
+
+class StockLogsError extends StockState {
+  final String message;
+
+  StockLogsError(this.message);
 }
 
 // State used specifically for form submissions (add/update)

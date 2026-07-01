@@ -7,10 +7,10 @@ import '../cubit/transaction_cubit.dart';
 import '../cubit/transaction_state.dart';
 
 class HistoriTransaksiPage extends StatefulWidget {
-  const HistoriTransaksiPage({Key? key}) : super(key: key);
+  const HistoriTransaksiPage({super.key});
 
   @override
-  _HistoriTransaksiPageState createState() => _HistoriTransaksiPageState();
+  State<HistoriTransaksiPage> createState() => _HistoriTransaksiPageState();
 }
 
 class _HistoriTransaksiPageState extends State<HistoriTransaksiPage> {
@@ -123,7 +123,7 @@ class _HistoriTransaksiPageState extends State<HistoriTransaksiPage> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Card(
-                                color: AppColors.success.withOpacity(0.2),
+                                color: AppColors.success.withValues(alpha: 0.2),
                                 child: Padding(
                                   padding: const EdgeInsets.all(12.0),
                                   child: Column(

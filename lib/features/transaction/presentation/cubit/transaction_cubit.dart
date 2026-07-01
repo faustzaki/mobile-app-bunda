@@ -68,7 +68,6 @@ class TransactionCubit extends Cubit<TransactionState> {
     emit(TransactionCartUpdated(List.from(_cartItems), total));
   }
 
-  // Transaction operations
   Future<void> checkout() async {
     if (_cartItems.isEmpty) return;
 
@@ -86,6 +85,30 @@ class TransactionCubit extends Cubit<TransactionState> {
     } catch (e) {
       emit(TransactionError('Gagal mencatat penjualan: ${e.toString()}'));
       _emitCartUpdated(); // Recover cart state
+    }
+  }
+
+  Future<void> recordQuickSoldOut(Product product) async {
+    if (product.stockQuantity <= 0) return;
+
+    try {
+      emit(TransactionLoading());
+      
+      final item = TransactionItem()
+        ..productId = product.id
+        ..productName = product.name
+        ..purchasePrice = product.purchasePrice
+        ..sellingPrice = product.sellingPrice
+        ..quantity = product.stockQuantity;
+        
+      final transaction = Transaction()
+        ..items = [item];
+        
+      await recordTransactionUseCase(transaction);
+      
+      emit(TransactionSuccess('Sisa stok "${product.name}" berhasil dicatat sebagai terjual habis!'));
+    } catch (e) {
+      emit(TransactionError('Gagal mencatat terjual habis: ${e.toString()}'));
     }
   }
 

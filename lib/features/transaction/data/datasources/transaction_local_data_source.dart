@@ -48,8 +48,8 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
             final log = StockLog()
               ..product.value = product
               ..timestamp = DateTime.now()
-              ..type = 'sale'
-              ..quantity = item.quantity ?? 0
+              ..type = StockLogType.sale
+              ..quantity = (item.quantity ?? 0).toDouble()
               ..purchasePrice = product.purchasePrice
               ..notes = 'Terjual';
               

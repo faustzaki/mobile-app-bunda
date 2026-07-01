@@ -5,12 +5,12 @@ import '../../../../core/database/models/product.dart';
 import '../cubit/stock_cubit.dart';
 
 class ProdukFormPage extends StatefulWidget {
-  final Product? product;
+  final Product product;
 
-  const ProdukFormPage({Key? key, this.product}) : super(key: key);
+  const ProdukFormPage({super.key, required this.product});
 
   @override
-  _ProdukFormPageState createState() => _ProdukFormPageState();
+  State<ProdukFormPage> createState() => _ProdukFormPageState();
 }
 
 class _ProdukFormPageState extends State<ProdukFormPage> {
@@ -18,23 +18,37 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
   late TextEditingController _nameController;
   late TextEditingController _purchasePriceController;
   late TextEditingController _sellingPriceController;
+  late TextEditingController _notesController;
   String _selectedUnit = 'kg';
+  bool _isPurchasePriceLocked = false;
 
   final List<String> _unitOptions = ['kg', 'gram', 'pcs'];
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.product?.name ?? '');
+    _nameController = TextEditingController(text: widget.product.name);
     _purchasePriceController = TextEditingController(
-      text: widget.product != null ? widget.product!.purchasePrice.toString() : '',
+      text: widget.product.purchasePrice.toString(),
     );
     _sellingPriceController = TextEditingController(
-      text: widget.product != null ? widget.product!.sellingPrice.toString() : '',
+      text: widget.product.sellingPrice.toString(),
     );
+    _notesController = TextEditingController(text: widget.product.notes ?? '');
     
-    if (widget.product != null && _unitOptions.contains(widget.product!.unit)) {
-      _selectedUnit = widget.product!.unit;
+    if (_unitOptions.contains(widget.product.unit)) {
+      _selectedUnit = widget.product.unit;
+    }
+
+    _checkUpdates();
+  }
+
+  Future<void> _checkUpdates() async {
+    final hasUpdates = await context.read<StockCubit>().checkStockUpdates(widget.product.id);
+    if (hasUpdates) {
+      setState(() {
+        _isPurchasePriceLocked = true;
+      });
     }
   }
 
@@ -43,24 +57,21 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
     _nameController.dispose();
     _purchasePriceController.dispose();
     _sellingPriceController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
   void _simpanProduk() {
     if (_formKey.currentState!.validate()) {
-      final product = widget.product ?? Product();
+      final product = widget.product;
       product.name = _nameController.text;
       product.purchasePrice = int.parse(_purchasePriceController.text);
       product.sellingPrice = int.parse(_sellingPriceController.text);
       product.unit = _selectedUnit;
+      product.notes = _notesController.text.isNotEmpty ? _notesController.text : null;
+      product.updatedAt = DateTime.now();
       
-      // If it's a new product, stock is 0 initially (can be updated via Kelola Stok)
-      if (widget.product == null) {
-        product.stockQuantity = 0.0;
-        context.read<StockCubit>().addProduct(product);
-      } else {
-        context.read<StockCubit>().updateProduct(product);
-      }
+      context.read<StockCubit>().updateProduct(product);
 
       Navigator.pop(context);
     }
@@ -68,21 +79,19 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isEditing = widget.product != null;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Produk' : 'Tambah Produk Baru'),
+        title: const Text('Edit Produk'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
-          if (isEditing)
-            IconButton(
-              icon: const Icon(Icons.delete),
-              onPressed: () {
-                _konfirmasiHapus(context);
-              },
-            )
+          IconButton(
+            icon: const Icon(Icons.delete),
+            onPressed: () {
+              _konfirmasiHapus(context);
+            },
+          )
         ],
       ),
       body: SingleChildScrollView(
@@ -109,6 +118,7 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
               TextFormField(
                 controller: _purchasePriceController,
                 keyboardType: TextInputType.number,
+                enabled: !_isPurchasePriceLocked,
                 decoration: const InputDecoration(
                   labelText: 'Harga Beli (Modal)',
                   prefixText: 'Rp ',
@@ -144,8 +154,17 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
                 },
               ),
               const SizedBox(height: 16),
+              TextFormField(
+                controller: _notesController,
+                decoration: const InputDecoration(
+                  labelText: 'Catatan / Supplier',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 2,
+              ),
+              const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedUnit,
+                initialValue: _selectedUnit,
                 decoration: const InputDecoration(
                   labelText: 'Satuan',
                   border: OutlineInputBorder(),
@@ -195,7 +214,7 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
           ),
           ElevatedButton(
             onPressed: () {
-              context.read<StockCubit>().deleteProduct(widget.product!.id);
+              context.read<StockCubit>().deleteProduct(widget.product.id);
               Navigator.pop(ctx); // Close dialog
               Navigator.pop(context); // Close form
             },

@@ -3,12 +3,14 @@ import '../../../../core/database/models/product.dart';
 import '../../../../core/database/models/stock_log.dart';
 
 abstract class StockLocalDataSource {
-  Future<List<Product>> getProducts();
+  Future<List<Product>> getProducts({DateTime? date});
   Future<Product?> getProductById(int id);
   Future<void> addProduct(Product product);
   Future<void> updateProduct(Product product);
   Future<void> deleteProduct(int id);
-  Future<void> updateStock(int productId, double quantityChange, int? purchasePrice, String type, String? notes);
+  Future<void> updateStock(int productId, double quantityChange, int? purchasePrice, StockLogType type, String? notes, {DateTime? timestamp});
+  Future<bool> hasStockUpdates(int productId);
+  Future<List<StockLog>> getStockLogsForProduct(int productId);
 }
 
 class StockLocalDataSourceImpl implements StockLocalDataSource {
@@ -17,7 +19,14 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
   StockLocalDataSourceImpl(this.db);
 
   @override
-  Future<List<Product>> getProducts() async {
+  Future<List<Product>> getProducts({DateTime? date}) async {
+    if (date != null) {
+      final startOfDay = DateTime(date.year, date.month, date.day);
+      final endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
+      return await db.products.filter()
+        .createdAtBetween(startOfDay, endOfDay)
+        .findAll();
+    }
     return await db.products.where().findAll();
   }
 
@@ -35,8 +44,8 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
       if (product.stockQuantity > 0) {
         final log = StockLog()
           ..product.value = product
-          ..timestamp = DateTime.now()
-          ..type = 'in'
+          ..timestamp = product.createdAt ?? DateTime.now()
+          ..type = StockLogType.stockIn
           ..quantity = product.stockQuantity
           ..purchasePrice = product.purchasePrice
           ..notes = 'Stok Awal (Kalkulator Porsi)';
@@ -66,8 +75,9 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
     int productId, 
     double quantityChange, 
     int? purchasePrice, 
-    String type, 
-    String? notes
+    StockLogType type, 
+    String? notes,
+    {DateTime? timestamp}
   ) async {
     await db.writeTxn(() async {
       final product = await db.products.get(productId);
@@ -85,7 +95,7 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
         // Record stock log
         final log = StockLog()
           ..product.value = product
-          ..timestamp = DateTime.now()
+          ..timestamp = timestamp ?? DateTime.now()
           ..type = type
           ..quantity = quantityChange.abs() // Log absolute value of change
           ..purchasePrice = purchasePrice ?? product.purchasePrice
@@ -95,5 +105,22 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
         await log.product.save();
       }
     });
+  }
+  @override
+  Future<bool> hasStockUpdates(int productId) async {
+    final logs = await db.stockLogs.filter().product((q) => q.idEqualTo(productId)).findAll();
+    
+    if (logs.length > 1) {
+      return true;
+    } else if (logs.length == 1) {
+      return logs.first.notes != 'Stok Awal (Kalkulator Porsi)';
+    }
+    
+    return false;
+  }
+
+  @override
+  Future<List<StockLog>> getStockLogsForProduct(int productId) async {
+    return await db.stockLogs.filter().product((q) => q.idEqualTo(productId)).sortByTimestampDesc().findAll();
   }
 }

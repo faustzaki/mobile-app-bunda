@@ -13,9 +13,11 @@ import 'features/stock/domain/repositories/stock_repository.dart';
 // Use Cases
 import 'features/stock/domain/usecases/get_products.dart';
 import 'features/stock/domain/usecases/add_product.dart';
+import 'features/stock/domain/usecases/get_stock_logs.dart';
 import 'features/stock/domain/usecases/update_product.dart';
 import 'features/stock/domain/usecases/delete_product.dart';
 import 'features/stock/domain/usecases/update_stock.dart';
+import 'features/stock/domain/usecases/check_stock_updates.dart';
 
 // Presentation
 import 'features/stock/presentation/cubit/stock_cubit.dart';
@@ -64,6 +66,9 @@ class BundaApp extends StatelessWidget {
             context.read<TransactionLocalDataSource>(),
           ),
         ),
+        RepositoryProvider<GetStockLogs>(
+          create: (context) => GetStockLogs(context.read<StockRepository>()),
+        ),
         // Use cases can be provided dynamically or through a simple locator
         // For simplicity, we create them inside BlocProvider below
       ],
@@ -76,6 +81,8 @@ class BundaApp extends StatelessWidget {
               updateProductUseCase: UpdateProduct(context.read<StockRepository>()),
               deleteProductUseCase: DeleteProduct(context.read<StockRepository>()),
               updateStockUseCase: UpdateStock(context.read<StockRepository>()),
+              checkStockUpdatesUseCase: CheckStockUpdates(context.read<StockRepository>()),
+              getStockLogsUseCase: GetStockLogs(context.read<StockRepository>()),
             ),
           ),
           BlocProvider<TransactionCubit>(

@@ -1,3 +1,4 @@
+import '../../../../core/database/models/stock_log.dart';
 import '../repositories/stock_repository.dart';
 
 class UpdateStock {
@@ -9,15 +10,17 @@ class UpdateStock {
     required int productId,
     required double quantityChange,
     int? purchasePrice,
-    required String type,
+    required StockLogType type,
     String? notes,
+    DateTime? timestamp,
   }) async {
     await repository.updateStock(
       productId, 
       quantityChange, 
       purchasePrice, 
       type, 
-      notes
+      notes,
+      timestamp: timestamp,
     );
   }
 }

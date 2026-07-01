@@ -15,4 +15,15 @@ class Product {
 
   @Index()
   late String unit;
+
+  int? totalModalPrice;
+  double? totalModalWeight;
+  int? totalPortionPcs;
+  int? portionWeight;
+  String? notes;
+
+  @Index()
+  DateTime? createdAt;
+
+  DateTime? updatedAt;
 }

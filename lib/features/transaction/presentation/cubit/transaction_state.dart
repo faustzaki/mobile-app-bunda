@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+
 import '../../../../core/database/models/transaction.dart';
 
 abstract class TransactionState {}

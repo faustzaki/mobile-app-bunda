@@ -8,10 +8,12 @@ import '../cubit/stock_cubit.dart';
 import '../cubit/stock_state.dart';
 
 class KalkulatorPorsiPage extends StatefulWidget {
-  const KalkulatorPorsiPage({Key? key}) : super(key: key);
+  final DateTime? targetDate;
+
+  const KalkulatorPorsiPage({super.key, this.targetDate});
 
   @override
-  _KalkulatorPorsiPageState createState() => _KalkulatorPorsiPageState();
+  State<KalkulatorPorsiPage> createState() => _KalkulatorPorsiPageState();
 }
 
 class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
@@ -22,6 +24,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
   late TextEditingController _totalHargaModalController;
   late TextEditingController _untungPerPcsController;
   late TextEditingController _hargaJualController;
+  late TextEditingController _catatanController;
 
   bool _isHargaJualEditable = false;
 
@@ -40,6 +43,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
     _totalHargaModalController = TextEditingController();
     _untungPerPcsController = TextEditingController();
     _hargaJualController = TextEditingController(text: '10000'); // Default Rp10.000
+    _catatanController = TextEditingController();
 
     _totalBeratController.addListener(_kalkulasi);
     _totalHargaModalController.addListener(_kalkulasi);
@@ -54,6 +58,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
     _totalHargaModalController.dispose();
     _untungPerPcsController.dispose();
     _hargaJualController.dispose();
+    _catatanController.dispose();
     super.dispose();
   }
 
@@ -150,12 +155,22 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
       
       final purchasePrice = (totalModal / _nFull).round();
 
+      final totalBerat = double.tryParse(_totalBeratController.text.replaceAll(',', '.')) ?? 0;
+      final now = widget.targetDate ?? DateTime.now();
+
       final product = Product()
-        ..name = '${_namaSayurController.text} (Paket ${CurrencyFormatter.formatRupiah(hargaJual)})'
+        ..name = _namaSayurController.text
         ..purchasePrice = purchasePrice
         ..sellingPrice = hargaJual
         ..stockQuantity = _nFull.toDouble()
-        ..unit = 'pcs';
+        ..unit = 'pcs'
+        ..totalModalPrice = totalModal
+        ..totalModalWeight = totalBerat
+        ..totalPortionPcs = _nFull
+        ..portionWeight = _wPcs
+        ..notes = _catatanController.text.isNotEmpty ? _catatanController.text : null
+        ..createdAt = now
+        ..updatedAt = now;
 
       context.read<StockCubit>().addProduct(product);
     } else if (_nFull <= 0) {
@@ -177,9 +192,11 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
     final hargaJualStr = _hargaJualController.text.replaceAll('.', '');
     final totalBeratStr = _totalBeratController.text.replaceAll(',', '.');
     
+    final totalModal = int.tryParse(totalModalStr) ?? 0;
+    final hargaJual = int.tryParse(hargaJualStr) ?? 10000;
+    final keuntunganBersih = (_nFull * hargaJual) - totalModal;
+
     if (totalModalStr.isNotEmpty && hargaJualStr.isNotEmpty) {
-      final totalModal = int.tryParse(totalModalStr) ?? 0;
-      final hargaJual = int.tryParse(hargaJualStr) ?? 10000;
       if (hargaJual > 0) {
         minPcs = (totalModal / hargaJual).ceil();
         if (minPcs < 1) minPcs = 1;
@@ -234,6 +251,14 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
+                  controller: _catatanController,
+                  decoration: const InputDecoration(
+                    labelText: 'Catatan / Supplier',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
                   controller: _totalHargaModalController,
                   keyboardType: TextInputType.number,
                   inputFormatters: [ThousandsSeparatorInputFormatter()],
@@ -279,7 +304,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                 
                 // PANEL OUTPUT
                 Card(
-                  color: AppColors.accent.withOpacity(0.5),
+                  color: AppColors.accent.withValues(alpha: 0.1),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
@@ -291,6 +316,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                         ),
                         const Divider(),
                         _buildOutputRow('Total Pendapatan Ideal', CurrencyFormatter.formatRupiah(_rIdeal)),
+                        _buildOutputRow('Keuntungan Bersih', CurrencyFormatter.formatRupiah(keuntunganBersih), isHighlight: true, color: AppColors.success),
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4.0),
                           child: Row(

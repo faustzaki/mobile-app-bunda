@@ -33,7 +33,12 @@ const StockLogSchema = CollectionSchema(
       name: r'timestamp',
       type: IsarType.dateTime,
     ),
-    r'type': PropertySchema(id: 4, name: r'type', type: IsarType.string),
+    r'type': PropertySchema(
+      id: 4,
+      name: r'type',
+      type: IsarType.byte,
+      enumMap: _StockLogtypeEnumValueMap,
+    ),
   },
 
   estimateSize: _stockLogEstimateSize,
@@ -84,7 +89,6 @@ int _stockLogEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
-  bytesCount += 3 + object.type.length * 3;
   return bytesCount;
 }
 
@@ -98,7 +102,7 @@ void _stockLogSerialize(
   writer.writeLong(offsets[1], object.purchasePrice);
   writer.writeDouble(offsets[2], object.quantity);
   writer.writeDateTime(offsets[3], object.timestamp);
-  writer.writeString(offsets[4], object.type);
+  writer.writeByte(offsets[4], object.type.index);
 }
 
 StockLog _stockLogDeserialize(
@@ -113,7 +117,9 @@ StockLog _stockLogDeserialize(
   object.purchasePrice = reader.readLongOrNull(offsets[1]);
   object.quantity = reader.readDouble(offsets[2]);
   object.timestamp = reader.readDateTime(offsets[3]);
-  object.type = reader.readString(offsets[4]);
+  object.type =
+      _StockLogtypeValueEnumMap[reader.readByteOrNull(offsets[4])] ??
+      StockLogType.stockIn;
   return object;
 }
 
@@ -133,11 +139,26 @@ P _stockLogDeserializeProp<P>(
     case 3:
       return (reader.readDateTime(offset)) as P;
     case 4:
-      return (reader.readString(offset)) as P;
+      return (_StockLogtypeValueEnumMap[reader.readByteOrNull(offset)] ??
+              StockLogType.stockIn)
+          as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
 }
+
+const _StockLogtypeEnumValueMap = {
+  'stockIn': 0,
+  'stockOut': 1,
+  'adjustment': 2,
+  'sale': 3,
+};
+const _StockLogtypeValueEnumMap = {
+  0: StockLogType.stockIn,
+  1: StockLogType.stockOut,
+  2: StockLogType.adjustment,
+  3: StockLogType.sale,
+};
 
 Id _stockLogGetId(StockLog object) {
   return object.id;
@@ -773,24 +794,18 @@ extension StockLogQueryFilter
   }
 
   QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+    StockLogType value,
+  ) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'type',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
+        FilterCondition.equalTo(property: r'type', value: value),
       );
     });
   }
 
   QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeGreaterThan(
-    String value, {
+    StockLogType value, {
     bool include = false,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -798,16 +813,14 @@ extension StockLogQueryFilter
           include: include,
           property: r'type',
           value: value,
-          caseSensitive: caseSensitive,
         ),
       );
     });
   }
 
   QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeLessThan(
-    String value, {
+    StockLogType value, {
     bool include = false,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -815,18 +828,16 @@ extension StockLogQueryFilter
           include: include,
           property: r'type',
           value: value,
-          caseSensitive: caseSensitive,
         ),
       );
     });
   }
 
   QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeBetween(
-    String lower,
-    String upper, {
+    StockLogType lower,
+    StockLogType upper, {
     bool includeLower = true,
     bool includeUpper = true,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -836,84 +847,7 @@ extension StockLogQueryFilter
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
         ),
-      );
-    });
-  }
-
-  QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'type',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'type',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeContains(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'type',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeMatches(
-    String pattern, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'type',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'type', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<StockLog, StockLog, QAfterFilterCondition> typeIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'type', value: ''),
       );
     });
   }
@@ -1104,11 +1038,9 @@ extension StockLogQueryWhereDistinct
     });
   }
 
-  QueryBuilder<StockLog, StockLog, QDistinct> distinctByType({
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<StockLog, StockLog, QDistinct> distinctByType() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'type', caseSensitive: caseSensitive);
+      return query.addDistinctBy(r'type');
     });
   }
 }
@@ -1145,7 +1077,7 @@ extension StockLogQueryProperty
     });
   }
 
-  QueryBuilder<StockLog, String, QQueryOperations> typeProperty() {
+  QueryBuilder<StockLog, StockLogType, QQueryOperations> typeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'type');
     });

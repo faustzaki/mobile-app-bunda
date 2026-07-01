@@ -2,28 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/database/models/product.dart';
+import '../../../../core/database/models/stock_log.dart';
+import '../../domain/usecases/get_stock_logs.dart';
 import '../cubit/stock_cubit.dart';
+import 'package:intl/intl.dart';
 
 class StokUpdateFormPage extends StatefulWidget {
   final Product product;
 
-  const StokUpdateFormPage({Key? key, required this.product}) : super(key: key);
+  const StokUpdateFormPage({super.key, required this.product});
 
   @override
-  _StokUpdateFormPageState createState() => _StokUpdateFormPageState();
+  State<StokUpdateFormPage> createState() => _StokUpdateFormPageState();
 }
 
 class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _quantityController;
   late TextEditingController _notesController;
-  String _updateType = 'in'; // 'in', 'out', 'adjustment'
+  StockLogType _updateType = StockLogType.stockIn;
+  late Future<List<StockLog>> _stockLogsFuture;
 
   @override
   void initState() {
     super.initState();
     _quantityController = TextEditingController();
     _notesController = TextEditingController();
+    _stockLogsFuture = context.read<GetStockLogs>().call(widget.product.id);
   }
 
   @override
@@ -38,7 +43,7 @@ class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
       double quantityChange = double.parse(_quantityController.text.replaceAll(',', '.'));
       
       // If type is out (rusak/dibuang), change should be negative
-      if (_updateType == 'out') {
+      if (_updateType == StockLogType.stockOut) {
         quantityChange = -quantityChange.abs();
       } else {
         quantityChange = quantityChange.abs();
@@ -97,21 +102,21 @@ class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
-              SegmentedButton<String>(
+              SegmentedButton<StockLogType>(
                 segments: const [
-                  ButtonSegment<String>(
-                    value: 'in',
+                  ButtonSegment<StockLogType>(
+                    value: StockLogType.stockIn,
                     label: Text('Tambah Stok'),
                     icon: Icon(Icons.add_circle),
                   ),
-                  ButtonSegment<String>(
-                    value: 'out',
+                  ButtonSegment<StockLogType>(
+                    value: StockLogType.stockOut,
                     label: Text('Kurangi Stok'),
                     icon: Icon(Icons.remove_circle),
                   ),
                 ],
-                selected: <String>{_updateType},
-                onSelectionChanged: (Set<String> newSelection) {
+                selected: <StockLogType>{_updateType},
+                onSelectionChanged: (Set<StockLogType> newSelection) {
                   setState(() {
                     _updateType = newSelection.first;
                   });
@@ -122,7 +127,7 @@ class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
                 controller: _quantityController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: 'Jumlah yang ${_updateType == 'in' ? 'ditambah' : 'dikurangi'}',
+                  labelText: 'Jumlah yang ${_updateType == StockLogType.stockIn ? 'ditambah' : 'dikurangi'}',
                   suffixText: widget.product.unit,
                   border: const OutlineInputBorder(),
                 ),
@@ -150,12 +155,77 @@ class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
               ElevatedButton(
                 onPressed: _simpanStok,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _updateType == 'in' ? AppColors.success : AppColors.warning,
+                  backgroundColor: _updateType == StockLogType.stockIn ? AppColors.success : AppColors.warning,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                child: Text(_updateType == 'in' ? 'Tambah Stok' : 'Kurangi Stok'),
+                child: Text(_updateType == StockLogType.stockIn ? 'Tambah Stok' : 'Kurangi Stok'),
+              ),
+              const SizedBox(height: 32),
+              const Divider(),
+              const SizedBox(height: 16),
+              const Text(
+                'Riwayat Perubahan Stok',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              FutureBuilder<List<StockLog>>(
+                future: _stockLogsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Text('Gagal memuat histori: ${snapshot.error}', style: const TextStyle(color: AppColors.error));
+                  }
+                  final logs = snapshot.data;
+                  if (logs == null || logs.isEmpty) {
+                    return const Text('Belum ada histori perubahan stok.', style: TextStyle(color: Colors.grey));
+                  }
+                  return ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: logs.length,
+                    separatorBuilder: (context, index) => const Divider(),
+                    itemBuilder: (context, index) {
+                      final log = logs[index];
+                      final isStockIn = log.type == StockLogType.stockIn;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          backgroundColor: isStockIn ? AppColors.success.withValues(alpha: 0.2) : AppColors.warning.withValues(alpha: 0.2),
+                          child: Icon(
+                            isStockIn ? Icons.add_circle : Icons.remove_circle,
+                            color: isStockIn ? AppColors.success : AppColors.warning,
+                          ),
+                        ),
+                        title: Text(
+                          '${isStockIn ? '+' : '-'}${log.quantity} ${widget.product.unit}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: isStockIn ? AppColors.success : AppColors.warning,
+                          ),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 4),
+                            Text(
+                              DateFormat('dd MMM yyyy, HH:mm').format(log.timestamp),
+                              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                            ),
+                            if (log.notes != null && log.notes!.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4.0),
+                                child: Text('Catatan: ${log.notes}', style: const TextStyle(fontSize: 13)),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ],
           ),

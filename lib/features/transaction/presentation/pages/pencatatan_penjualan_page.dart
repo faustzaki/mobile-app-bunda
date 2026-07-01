@@ -8,10 +8,10 @@ import '../cubit/transaction_cubit.dart';
 import '../cubit/transaction_state.dart';
 
 class PencatatanPenjualanPage extends StatefulWidget {
-  const PencatatanPenjualanPage({Key? key}) : super(key: key);
+  const PencatatanPenjualanPage({super.key});
 
   @override
-  _PencatatanPenjualanPageState createState() => _PencatatanPenjualanPageState();
+  State<PencatatanPenjualanPage> createState() => _PencatatanPenjualanPageState();
 }
 
 class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
@@ -89,7 +89,7 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                           color: AppColors.surface,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
+                              color: Colors.black.withValues(alpha: 0.05),
                               blurRadius: 10,
                               offset: const Offset(0, -5),
                             )
