@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/database/models/product.dart';
 import '../cubit/stock_cubit.dart';
@@ -215,8 +216,6 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Kalkulator Porsi'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
       ),
       body: BlocListener<StockCubit, StockState>(
         listener: (context, state) {
@@ -235,7 +234,6 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                   controller: _namaSayurController,
                   decoration: const InputDecoration(
                     labelText: 'Nama Sayur (Contoh: Bayam)',
-                    border: OutlineInputBorder(),
                   ),
                   validator: (value) => value == null || value.isEmpty ? 'Wajib diisi' : null,
                 ),
@@ -243,9 +241,9 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                 TextFormField(
                   controller: _totalBeratController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  style: AppTheme.monoTextStyle(),
                   decoration: const InputDecoration(
                     labelText: 'Total Berat Modal (Gram)',
-                    border: OutlineInputBorder(),
                   ),
                   validator: (value) => value == null || value.isEmpty ? 'Wajib diisi' : null,
                 ),
@@ -254,7 +252,6 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                   controller: _catatanController,
                   decoration: const InputDecoration(
                     labelText: 'Catatan / Supplier',
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -262,9 +259,9 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                   controller: _totalHargaModalController,
                   keyboardType: TextInputType.number,
                   inputFormatters: [ThousandsSeparatorInputFormatter()],
+                  style: AppTheme.monoTextStyle(),
                   decoration: const InputDecoration(
                     labelText: 'Total Harga Modal (Rp)',
-                    border: OutlineInputBorder(),
                   ),
                   validator: (value) => value == null || value.isEmpty ? 'Wajib diisi' : null,
                 ),
@@ -273,9 +270,9 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                   controller: _untungPerPcsController,
                   keyboardType: TextInputType.number,
                   inputFormatters: [ThousandsSeparatorInputFormatter()],
+                  style: AppTheme.monoTextStyle(),
                   decoration: const InputDecoration(
                     labelText: 'Untung per Pcs (Rp)',
-                    border: OutlineInputBorder(),
                   ),
                   validator: (value) => value == null || value.isEmpty ? 'Wajib diisi' : null,
                 ),
@@ -291,9 +288,9 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                     keyboardType: TextInputType.number,
                     enabled: _isHargaJualEditable,
                     inputFormatters: [ThousandsSeparatorInputFormatter()],
+                    style: AppTheme.monoTextStyle(),
                     decoration: const InputDecoration(
                       labelText: 'Harga Jual per Pcs (Ketuk 2x untuk ubah)',
-                      border: OutlineInputBorder(),
                       fillColor: AppColors.surface,
                       filled: true,
                     ),
@@ -394,10 +391,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                 ElevatedButton(
                   onPressed: _simpanKeStok,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   child: const Text('Simpan ke Stok'),
                 ),
@@ -418,7 +412,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
           Text(label, style: const TextStyle(fontSize: 14)),
           Text(
             value, 
-            style: TextStyle(
+            style: AppTheme.monoTextStyle(
               fontSize: isHighlight ? 16 : 14, 
               fontWeight: isHighlight ? FontWeight.bold : FontWeight.w600,
               color: isHighlight ? color : AppColors.text,

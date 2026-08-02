@@ -21,7 +21,14 @@ import 'features/stock/domain/usecases/check_stock_updates.dart';
 
 // Presentation
 import 'features/stock/presentation/cubit/stock_cubit.dart';
-import 'features/stock/presentation/pages/produk_daftar_page.dart';
+
+// Dashboard Modules
+import 'features/dashboard/data/datasources/dashboard_local_data_source.dart';
+import 'features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'features/dashboard/domain/usecases/get_dashboard_summary.dart';
+import 'features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'features/dashboard/presentation/pages/main_navigation_page.dart';
 
 // Transaction Modules
 import 'features/transaction/data/datasources/transaction_local_data_source.dart';
@@ -58,6 +65,14 @@ class BundaApp extends StatelessWidget {
             context.read<StockLocalDataSource>(),
           ),
         ),
+        RepositoryProvider<DashboardLocalDataSource>(
+          create: (context) => DashboardLocalDataSourceImpl(isar),
+        ),
+        RepositoryProvider<DashboardRepository>(
+          create: (context) => DashboardRepositoryImpl(
+            context.read<DashboardLocalDataSource>(),
+          ),
+        ),
         RepositoryProvider<TransactionLocalDataSource>(
           create: (context) => TransactionLocalDataSourceImpl(isar),
         ),
@@ -74,6 +89,11 @@ class BundaApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
+          BlocProvider<DashboardCubit>(
+            create: (context) => DashboardCubit(
+              getDashboardSummaryUseCase: GetDashboardSummary(context.read<DashboardRepository>()),
+            ),
+          ),
           BlocProvider<StockCubit>(
             create: (context) => StockCubit(
               getProductsUseCase: GetProducts(context.read<StockRepository>()),
@@ -95,7 +115,7 @@ class BundaApp extends StatelessWidget {
         child: MaterialApp(
           title: 'Bunda+',
           theme: AppTheme.lightTheme,
-          home: const ProdukDaftarPage(),
+          home: const MainNavigationPage(),
           debugShowCheckedModeBanner: false,
         ),
       ),

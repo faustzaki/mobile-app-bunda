@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../cubit/transaction_cubit.dart';
 import '../cubit/transaction_state.dart';
@@ -52,8 +53,6 @@ class _HistoriTransaksiPageState extends State<HistoriTransaksiPage> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Riwayat Penjualan'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.calendar_month),
@@ -104,35 +103,39 @@ class _HistoriTransaksiPageState extends State<HistoriTransaksiPage> {
                           children: [
                             Expanded(
                               child: Card(
-                                color: AppColors.accent,
+                                color: AppColors.accent.withValues(alpha: 0.2),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(12.0),
+                                  padding: const EdgeInsets.all(16.0),
                                   child: Column(
                                     children: [
-                                      const Text('Total Omzet'),
-                                      const SizedBox(height: 4),
+                                      const Text('Total Omzet', style: TextStyle(color: AppColors.textMuted)),
+                                      const SizedBox(height: 8),
                                       Text(
                                         CurrencyFormatter.formatRupiah(totalOmzet),
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                        style: AppTheme.monoTextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Card(
-                                color: AppColors.success.withValues(alpha: 0.2),
+                                color: AppColors.success.withValues(alpha: 0.1),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(12.0),
+                                  padding: const EdgeInsets.all(16.0),
                                   child: Column(
                                     children: [
-                                      const Text('Laba Bersih'),
-                                      const SizedBox(height: 4),
+                                      const Text('Laba Bersih', style: TextStyle(color: AppColors.success)),
+                                      const SizedBox(height: 8),
                                       Text(
                                         CurrencyFormatter.formatRupiah(totalLaba),
-                                        style: const TextStyle(
+                                        style: AppTheme.monoTextStyle(
                                           fontWeight: FontWeight.bold, 
                                           fontSize: 16,
                                           color: AppColors.success,
@@ -162,8 +165,14 @@ class _HistoriTransaksiPageState extends State<HistoriTransaksiPage> {
                                 children: trx.items.map((item) {
                                   return ListTile(
                                     title: Text(item.productName ?? '-'),
-                                    subtitle: Text('${item.quantity} x ${CurrencyFormatter.formatRupiah(item.sellingPrice ?? 0)}'),
-                                    trailing: Text(CurrencyFormatter.formatRupiah(item.subtotalAmount ?? 0)),
+                                    subtitle: Text(
+                                      '${item.quantity} x ${CurrencyFormatter.formatRupiah(item.sellingPrice ?? 0)}',
+                                      style: AppTheme.monoTextStyle(fontSize: 14, color: AppColors.textMuted),
+                                    ),
+                                    trailing: Text(
+                                      CurrencyFormatter.formatRupiah(item.subtotalAmount ?? 0),
+                                      style: AppTheme.monoTextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                    ),
                                   );
                                 }).toList(),
                               ),

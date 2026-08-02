@@ -1,0 +1,119 @@
+import 'package:isar_community/isar.dart';
+import '../../../../core/database/models/transaction.dart';
+import '../../../../core/database/models/stock_log.dart';
+import '../../domain/entities/dashboard_summary.dart';
+
+abstract class DashboardLocalDataSource {
+  Future<DashboardSummary> getSummary();
+}
+
+class DashboardLocalDataSourceImpl implements DashboardLocalDataSource {
+  final Isar isar;
+
+  DashboardLocalDataSourceImpl(this.isar);
+
+  @override
+  Future<DashboardSummary> getSummary() async {
+    final now = DateTime.now();
+    // Start of current week (Monday)
+    final int currentWeekday = now.weekday; // 1 = Monday, 7 = Sunday
+    final startOfWeek = DateTime(now.year, now.month, now.day).subtract(Duration(days: currentWeekday - 1));
+    final endOfWeek = startOfWeek.add(const Duration(days: 7)).subtract(const Duration(milliseconds: 1));
+
+    // Get transactions for this week
+    final weeklyTransactions = await isar.transactions
+        .filter()
+        .timestampBetween(startOfWeek, endOfWeek)
+        .sortByTimestampDesc()
+        .findAll();
+
+    int totalOmzet = 0;
+    int weeklyNetProfit = 0;
+    double totalItemsSold = 0;
+
+    // Daily incomes init
+    final Map<int, DailyIncome> dailyMap = {};
+    for (int i = 0; i < 7; i++) {
+      final d = startOfWeek.add(Duration(days: i));
+      dailyMap[i + 1] = DailyIncome(
+        dayName: _getDayName(i + 1),
+        date: d,
+        totalOmzet: 0,
+      );
+    }
+
+    for (var tx in weeklyTransactions) {
+      totalOmzet += tx.totalAmount;
+      weeklyNetProfit += tx.totalProfit;
+      
+      for (var item in tx.items) {
+        totalItemsSold += (item.quantity ?? 0);
+      }
+
+      final wd = tx.timestamp.weekday;
+      if (dailyMap.containsKey(wd)) {
+        dailyMap[wd] = DailyIncome(
+          dayName: dailyMap[wd]!.dayName,
+          date: dailyMap[wd]!.date,
+          totalOmzet: dailyMap[wd]!.totalOmzet + tx.totalAmount,
+        );
+      }
+    }
+
+    // Get recent activities (last 5 from transactions and stock logs combined)
+    final recentTxs = await isar.transactions.where().sortByTimestampDesc().limit(5).findAll();
+    final recentStocks = await isar.stockLogs.where().sortByTimestampDesc().limit(5).findAll();
+
+    final List<RecentActivity> activities = [];
+    for (var tx in recentTxs) {
+      activities.add(RecentActivity(
+        title: 'Penjualan',
+        subtitle: '${tx.items.length} Barang',
+        timestamp: tx.timestamp,
+        amount: tx.totalAmount,
+        isIncome: true,
+      ));
+    }
+    
+    for (var sl in recentStocks) {
+      activities.add(RecentActivity(
+        title: sl.type == StockLogType.stockIn ? 'Stok Masuk' : sl.type == StockLogType.sale ? 'Barang Terjual' : 'Mutasi Stok',
+        subtitle: sl.notes ?? 'Update stok',
+        timestamp: sl.timestamp,
+        amount: null,
+        isIncome: false,
+      ));
+    }
+
+    activities.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    final topActivities = activities.take(5).toList();
+
+    return DashboardSummary(
+      greeting: _getGreeting(now),
+      currentDate: _formatDate(now),
+      totalOmzet: totalOmzet,
+      totalItemsSold: totalItemsSold,
+      weeklyNetProfit: weeklyNetProfit,
+      dailyIncomes: dailyMap.values.toList(),
+      recentActivities: topActivities,
+    );
+  }
+
+  String _getDayName(int weekday) {
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    return days[weekday - 1];
+  }
+
+  String _getGreeting(DateTime time) {
+    final hour = time.hour;
+    if (hour < 11) return 'Pagi Bunda';
+    if (hour < 15) return 'Siang Bunda';
+    if (hour < 18) return 'Sore Bunda';
+    return 'Malam Bunda';
+  }
+
+  String _formatDate(DateTime date) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+    return '${_getDayName(date.weekday)}, ${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+}

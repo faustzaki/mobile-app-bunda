@@ -6,6 +6,7 @@ import '../../../../core/database/models/stock_log.dart';
 import '../../domain/usecases/get_stock_logs.dart';
 import '../cubit/stock_cubit.dart';
 import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class StokUpdateFormPage extends StatefulWidget {
   final Product product;
@@ -66,9 +67,10 @@ class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Kelola Stok Barang'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        title: Text(
+          'Kelola Stok Barang',
+          style: GoogleFonts.syne(fontWeight: FontWeight.bold),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -103,16 +105,16 @@ class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
               ),
               const SizedBox(height: 8),
               SegmentedButton<StockLogType>(
-                segments: const [
+                segments: [
                   ButtonSegment<StockLogType>(
                     value: StockLogType.stockIn,
-                    label: Text('Tambah Stok'),
-                    icon: Icon(Icons.add_circle),
+                    label: Text('Tambah Stok', style: GoogleFonts.syne(fontWeight: FontWeight.w600)),
+                    icon: const Icon(Icons.add_circle),
                   ),
                   ButtonSegment<StockLogType>(
                     value: StockLogType.stockOut,
-                    label: Text('Kurangi Stok'),
-                    icon: Icon(Icons.remove_circle),
+                    label: Text('Kurangi Stok', style: GoogleFonts.syne(fontWeight: FontWeight.w600)),
+                    icon: const Icon(Icons.remove_circle),
                   ),
                 ],
                 selected: <StockLogType>{_updateType},
@@ -158,7 +160,7 @@ class _StokUpdateFormPageState extends State<StokUpdateFormPage> {
                   backgroundColor: _updateType == StockLogType.stockIn ? AppColors.success : AppColors.warning,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  textStyle: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 child: Text(_updateType == StockLogType.stockIn ? 'Tambah Stok' : 'Kurangi Stok'),
               ),

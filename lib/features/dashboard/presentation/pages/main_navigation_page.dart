@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
+import 'dashboard_page.dart';
+import '../../../stock/presentation/pages/produk_daftar_page.dart';
+import '../../../transaction/presentation/pages/histori_transaksi_page.dart';
+import '../../../transaction/presentation/pages/pencatatan_penjualan_page.dart';
+
+class MainNavigationPage extends StatefulWidget {
+  const MainNavigationPage({super.key});
+
+  @override
+  State<MainNavigationPage> createState() => _MainNavigationPageState();
+}
+
+class _MainNavigationPageState extends State<MainNavigationPage> {
+  int _currentIndex = 0;
+
+  final List<Widget> _pages = [
+    const DashboardPage(),
+    const ProdukDaftarPage(),
+    const HistoriTransaksiPage(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_currentIndex],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        backgroundColor: AppColors.surface,
+        indicatorColor: AppColors.primary.withValues(alpha: 0.2),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Beranda',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.inventory_2_outlined),
+            selectedIcon: Icon(Icons.inventory_2),
+            label: 'Stok',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Laporan',
+          ),
+        ],
+      ),
+      floatingActionButton: _currentIndex == 0 ? FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const PencatatanPenjualanPage()),
+          );
+        },
+        backgroundColor: AppColors.secondary,
+        child: const Icon(Icons.add, color: Colors.white),
+      ) : null,
+    );
+  }
+}

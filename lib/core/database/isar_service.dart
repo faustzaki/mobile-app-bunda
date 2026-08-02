@@ -1,6 +1,7 @@
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'database_seeder.dart';
 import 'models/product.dart';
 import 'models/stock_log.dart';
 import 'models/transaction.dart';
@@ -17,7 +18,7 @@ class IsarService {
     final dir = await getApplicationDocumentsDirectory();
     
     if (Isar.instanceNames.isEmpty) {
-      return await Isar.open(
+      final isar = await Isar.open(
         [
           ProductSchema,
           StockLogSchema,
@@ -27,6 +28,9 @@ class IsarService {
         directory: dir.path,
         inspector: true,
       );
+      
+      await DatabaseSeeder.seed(isar);
+      return isar;
     }
     
     return Future.value(Isar.getInstance());

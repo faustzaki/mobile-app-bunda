@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/database/models/product.dart';
 import '../cubit/stock_cubit.dart';
@@ -82,23 +84,37 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12.0),
-      color: Colors.white,
+      color: AppColors.surface,
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconButton(icon: const Icon(Icons.arrow_left), onPressed: _prevWeek),
-              Text(weekTitle, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              IconButton(icon: const Icon(Icons.arrow_right), onPressed: _nextWeek),
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: _prevWeek,
+                color: AppColors.text,
+              ),
+              Text(
+                weekTitle,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.text,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: _nextWeek,
+                color: AppColors.text,
+              ),
             ],
           ),
-          SizedBox(
-            height: 70,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: 7,
-              itemBuilder: (context, index) {
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Row(
+              children: List.generate(7, (index) {
                 final date = _currentWeekStart.add(Duration(days: index));
                 final isSelected = date == _selectedDate;
                 final isToday = date == DateTime(actualNow.year, actualNow.month, actualNow.day);
@@ -106,46 +122,57 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
                 String dayName = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'][index];
                 if (isToday) dayName = 'Hari Ini';
 
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedDate = date;
-                    });
-                    _loadProductsForSelectedDate();
-                  },
-                  child: Container(
-                    width: 60,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: isSelected ? AppColors.primary : Colors.grey.shade300),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          dayName, 
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.grey, 
-                            fontSize: 12, 
-                            fontWeight: isToday ? FontWeight.bold : FontWeight.normal
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedDate = date;
+                      });
+                      _loadProductsForSelectedDate();
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.primary : AppColors.background,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: isSelected ? AppColors.primary : AppColors.border),
+                        boxShadow: isSelected ? [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
                           )
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          DateFormat('dd').format(date), 
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.black, 
-                            fontSize: 18, 
-                            fontWeight: FontWeight.bold
-                          )
-                        ),
-                      ],
+                        ] : null,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            dayName, 
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : AppColors.textMuted, 
+                              fontSize: 12, 
+                              fontWeight: isToday ? FontWeight.bold : FontWeight.normal
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            DateFormat('dd').format(date), 
+                            style: AppTheme.monoTextStyle(
+                              color: isSelected ? Colors.white : AppColors.text, 
+                              fontSize: 16, 
+                              fontWeight: FontWeight.bold
+                            )
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
-              },
+              }),
             ),
           ),
         ],
@@ -158,9 +185,10 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Daftar Produk'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        title: Text(
+          'Daftar Produk',
+          style: GoogleFonts.syne(fontWeight: FontWeight.bold),
+        ),
       ),
       body: Column(
         children: [
@@ -223,9 +251,10 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
                       final product = products[index];
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12.0),
-                        elevation: 2,
+                        elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: AppColors.border, width: 1.0),
                         ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12),
@@ -248,36 +277,57 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      Text(
-                                        'Harga: ${CurrencyFormatter.formatRupiah(product.sellingPrice)} / ${product.unit}',
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          color: AppColors.textMuted,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      if (product.stockQuantity <= 0)
-                                        Row(
+                                      Text.rich(
+                                        TextSpan(
+                                          text: 'Harga: ',
+                                          style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
                                           children: [
-                                            const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 16),
-                                            const SizedBox(width: 4),
-                                            const Text(
-                                              'Habis Terjual',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
-                                                color: AppColors.success,
-                                              ),
+                                            TextSpan(
+                                              text: '${CurrencyFormatter.formatRupiah(product.sellingPrice)} / ${product.unit}',
+                                              style: AppTheme.monoTextStyle(fontSize: 14, color: AppColors.text),
                                             ),
                                           ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      if (product.stockQuantity <= 0)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.success.withValues(alpha: 0.1),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: const [
+                                              Icon(Icons.check_circle_rounded, color: AppColors.success, size: 16),
+                                              SizedBox(width: 4),
+                                              Text(
+                                                'Habis Terjual',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.success,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         )
                                       else
-                                        Text(
-                                          'Stok: ${product.stockQuantity} ${product.unit}',
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.primary,
+                                        Text.rich(
+                                          TextSpan(
+                                            text: 'Stok: ',
+                                            style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                                            children: [
+                                              TextSpan(
+                                                text: '${product.stockQuantity} ${product.unit}',
+                                                style: AppTheme.monoTextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppColors.primary,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       const SizedBox(height: 4),
@@ -450,12 +500,12 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
 
   Widget _buildDetailRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 16, color: Colors.black87)),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(label, style: const TextStyle(fontSize: 16, color: AppColors.textMuted)),
+          Text(value, style: AppTheme.monoTextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.text)),
         ],
       ),
     );

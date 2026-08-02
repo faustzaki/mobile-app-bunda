@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/database/models/product.dart';
 import '../cubit/stock_cubit.dart';
 
@@ -82,9 +84,10 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Edit Produk'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        title: Text(
+          'Edit Produk',
+          style: GoogleFonts.syne(fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete),
@@ -119,10 +122,10 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
                 controller: _purchasePriceController,
                 keyboardType: TextInputType.number,
                 enabled: !_isPurchasePriceLocked,
+                style: AppTheme.monoTextStyle(),
                 decoration: const InputDecoration(
                   labelText: 'Harga Beli (Modal)',
                   prefixText: 'Rp ',
-                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -138,10 +141,10 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
               TextFormField(
                 controller: _sellingPriceController,
                 keyboardType: TextInputType.number,
+                style: AppTheme.monoTextStyle(),
                 decoration: const InputDecoration(
                   labelText: 'Harga Jual',
                   prefixText: 'Rp ',
-                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -187,10 +190,7 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
               ElevatedButton(
                 onPressed: _simpanProduk,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 child: const Text('Simpan Produk'),
               ),

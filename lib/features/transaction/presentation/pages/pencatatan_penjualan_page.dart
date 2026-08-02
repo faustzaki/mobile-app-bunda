@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../stock/presentation/cubit/stock_cubit.dart';
 import '../../../stock/presentation/cubit/stock_state.dart';
@@ -58,6 +60,7 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                               title: Text(item.productName ?? 'Unknown'),
                               subtitle: Text(
                                 '${item.quantity} x ${CurrencyFormatter.formatRupiah(item.sellingPrice ?? 0)}',
+                                style: AppTheme.monoTextStyle(fontSize: 14, color: AppColors.textMuted),
                               ),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -106,7 +109,7 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                                   const Text('Total:', style: TextStyle(fontSize: 16)),
                                   Text(
                                     CurrencyFormatter.formatRupiah(state.totalAmount),
-                                    style: const TextStyle(
+                                    style: AppTheme.monoTextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.primary,
@@ -122,9 +125,9 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                                 ),
-                                child: const Text('SIMPAN', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                child: Text('Simpan', style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),
@@ -150,9 +153,10 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Pencatatan Penjualan'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        title: Text(
+          'Pencatatan Penjualan',
+          style: GoogleFonts.syne(fontWeight: FontWeight.bold),
+        ),
       ),
       body: BlocListener<TransactionCubit, TransactionState>(
         listener: (context, state) {
@@ -233,7 +237,7 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                                   const SizedBox(height: 8),
                                   Text(
                                     CurrencyFormatter.formatRupiah(product.sellingPrice),
-                                    style: const TextStyle(
+                                    style: AppTheme.monoTextStyle(
                                       fontSize: 14,
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w600,
@@ -274,10 +278,15 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
           return FloatingActionButton.extended(
             onPressed: () => _tampilkanDialogKeranjang(context),
             backgroundColor: AppColors.secondary,
+            shape: const StadiumBorder(),
             icon: const Icon(Icons.shopping_cart, color: Colors.white),
-            label: Text(
-              '$itemCount Barang',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            label: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '$itemCount', style: AppTheme.monoTextStyle(color: Colors.white)),
+                  TextSpan(text: ' Barang', style: GoogleFonts.syne(color: Colors.white, fontWeight: FontWeight.bold)),
+                ],
+              ),
             ),
           );
         },
