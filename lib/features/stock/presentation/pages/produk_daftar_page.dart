@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/database/isar_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/database/models/product.dart';
 import '../cubit/stock_cubit.dart';
@@ -185,10 +187,15 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(
-          'Daftar Produk',
-          style: GoogleFonts.syne(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Daftar Produk'),
+        actions: [
+          if (kDebugMode)
+            IconButton(
+              icon: const Icon(Icons.delete_sweep, color: AppColors.error),
+              tooltip: 'Reset Seluruh Data (Debug Only)',
+              onPressed: () => _konfirmasiClearAllData(context),
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -529,6 +536,45 @@ class _ProdukDaftarPageState extends State<ProdukDaftarPage> {
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _konfirmasiClearAllData(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset Seluruh Data', style: TextStyle(color: AppColors.error)),
+        content: const Text(
+          'WARNING: Tindakan ini akan menghapus SELURUH produk, stok, transaksi, dan histori secara permanen!\n\n'
+          'Apakah Bunda yakin ingin mengosongkan aplikasi?'
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final isarService = IsarService();
+              await isarService.clearAllData();
+              
+              if (!context.mounted) return;
+              
+              context.read<StockCubit>().loadProducts();
+              context.read<DashboardCubit>().loadDashboard();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Seluruh data berhasil dikosongkan!'),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Ya, Hapus Semua', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

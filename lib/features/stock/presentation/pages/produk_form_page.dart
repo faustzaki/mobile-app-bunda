@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/database/models/product.dart';
 import '../cubit/stock_cubit.dart';
 
@@ -84,10 +83,7 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(
-          'Edit Produk',
-          style: GoogleFonts.syne(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Edit Produk'),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete),
@@ -168,14 +164,51 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _selectedUnit,
-                decoration: const InputDecoration(
+                borderRadius: BorderRadius.circular(16),
+                dropdownColor: AppColors.surface,
+                elevation: 4,
+                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
+                style: AppTheme.monoTextStyle(color: AppColors.text, fontSize: 16),
+                decoration: InputDecoration(
                   labelText: 'Satuan',
-                  border: OutlineInputBorder(),
+                  labelStyle: const TextStyle(color: AppColors.textMuted),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                  ),
                 ),
                 items: _unitOptions.map((String unit) {
                   return DropdownMenuItem(
                     value: unit,
-                    child: Text(unit),
+                    child: Row(
+                      children: [
+                        Icon(
+                          unit == 'pcs' ? Icons.inventory_2_outlined : (unit == 'kg' ? Icons.scale_rounded : Icons.fitness_center_rounded),
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          unit,
+                          style: AppTheme.monoTextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.text,
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 }).toList(),
                 onChanged: (String? newValue) {

@@ -28,6 +28,7 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
   late TextEditingController _catatanController;
 
   bool _isHargaJualEditable = false;
+  String _beratUnit = 'Gram'; // 'Gram' or 'Kg'
 
   // Output variables
   int _rIdeal = 0;
@@ -86,7 +87,8 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
       return;
     }
 
-    final totalBerat = double.tryParse(_totalBeratController.text.replaceAll(',', '.')) ?? 0;
+    final inputBerat = double.tryParse(_totalBeratController.text.replaceAll(',', '.')) ?? 0;
+    final totalBerat = _beratUnit == 'Kg' ? inputBerat * 1000 : inputBerat;
     final totalModal = int.tryParse(_totalHargaModalController.text.replaceAll('.', '')) ?? 0;
     final hargaJual = int.tryParse(_hargaJualController.text.replaceAll('.', '')) ?? 10000;
 
@@ -156,7 +158,8 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
       
       final purchasePrice = (totalModal / _nFull).round();
 
-      final totalBerat = double.tryParse(_totalBeratController.text.replaceAll(',', '.')) ?? 0;
+      final inputBerat = double.tryParse(_totalBeratController.text.replaceAll(',', '.')) ?? 0;
+      final totalBerat = _beratUnit == 'Kg' ? inputBerat * 1000 : inputBerat;
       final now = widget.targetDate ?? DateTime.now();
 
       final product = Product()
@@ -205,7 +208,8 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
     }
 
     if (totalBeratStr.isNotEmpty) {
-      final totalBerat = double.tryParse(totalBeratStr) ?? 0;
+      final inputBerat = double.tryParse(totalBeratStr) ?? 0;
+      final totalBerat = _beratUnit == 'Kg' ? inputBerat * 1000 : inputBerat;
       if (totalBerat > 0) {
         maxPcs = (totalBerat / 80).floor(); // Batas agar berat per pcs >= 80 gram
         if (maxPcs < minPcs) maxPcs = minPcs; // Pastikan maxPcs tidak lebih kecil dari minPcs
@@ -238,21 +242,84 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                   validator: (value) => value == null || value.isEmpty ? 'Wajib diisi' : null,
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  controller: _totalBeratController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: AppTheme.monoTextStyle(),
-                  decoration: const InputDecoration(
-                    labelText: 'Total Berat Modal (Gram)',
-                  ),
-                  validator: (value) => value == null || value.isEmpty ? 'Wajib diisi' : null,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _catatanController,
-                  decoration: const InputDecoration(
-                    labelText: 'Catatan / Supplier',
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextFormField(
+                        controller: _totalBeratController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        style: AppTheme.monoTextStyle(),
+                        decoration: const InputDecoration(
+                          labelText: 'Total Berat Modal',
+                        ),
+                        validator: (value) => value == null || value.isEmpty ? 'Wajib diisi' : null,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: DropdownButtonFormField<String>(
+                        value: _beratUnit,
+                        isExpanded: true,
+                        borderRadius: BorderRadius.circular(16),
+                        dropdownColor: AppColors.surface,
+                        elevation: 4,
+                        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
+                        style: AppTheme.monoTextStyle(color: AppColors.text, fontSize: 16),
+                        decoration: InputDecoration(
+                          labelText: 'Satuan',
+                          labelStyle: const TextStyle(color: AppColors.textMuted),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          filled: true,
+                          fillColor: AppColors.surface,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.border),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.border),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                          ),
+                        ),
+                        items: ['Gram', 'Kg'].map((String unit) {
+                          return DropdownMenuItem<String>(
+                            value: unit,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  unit == 'Kg' ? Icons.scale_rounded : Icons.fitness_center_rounded,
+                                  size: 18,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  unit,
+                                  style: AppTheme.monoTextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          if (newValue != null) {
+                            setState(() {
+                              _beratUnit = newValue;
+                            });
+                            _kalkulasi();
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -387,7 +454,14 @@ class _KalkulatorPorsiPageState extends State<KalkulatorPorsiPage> {
                   ),
                 ),
                 
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _catatanController,
+                  decoration: const InputDecoration(
+                    labelText: 'Catatan / Supplier',
+                  ),
+                ),
+                const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: _simpanKeStok,
                   style: ElevatedButton.styleFrom(

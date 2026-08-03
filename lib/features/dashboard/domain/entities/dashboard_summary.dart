@@ -16,6 +16,7 @@ class RecentActivity {
   final DateTime timestamp;
   final int? amount;
   final bool isIncome;
+  final List<String> itemNames;
 
   RecentActivity({
     required this.title,
@@ -23,6 +24,7 @@ class RecentActivity {
     required this.timestamp,
     this.amount,
     this.isIncome = false,
+    this.itemNames = const [],
   });
 }
 

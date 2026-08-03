@@ -21,10 +21,9 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
   @override
   Future<List<Product>> getProducts({DateTime? date}) async {
     if (date != null) {
-      final startOfDay = DateTime(date.year, date.month, date.day);
       final endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
       return await db.products.filter()
-        .createdAtBetween(startOfDay, endOfDay)
+        .createdAtLessThan(endOfDay, include: true)
         .findAll();
     }
     return await db.products.where().findAll();
@@ -48,7 +47,7 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
           ..type = StockLogType.stockIn
           ..quantity = product.stockQuantity
           ..purchasePrice = product.purchasePrice
-          ..notes = 'Stok Awal (Kalkulator Porsi)';
+          ..notes = 'Stok Masuk (Kalkulator Porsi)';
           
         await db.stockLogs.put(log);
         await log.product.save();
@@ -103,6 +102,20 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
         
         await db.stockLogs.put(log);
         await log.product.save();
+
+        // Extra log for out of stock
+        if (product.stockQuantity == 0 && quantityChange < 0) {
+          final outOfStockLog = StockLog()
+            ..product.value = product
+            ..timestamp = (timestamp ?? DateTime.now()).add(const Duration(milliseconds: 1))
+            ..type = StockLogType.stockOut
+            ..quantity = 0
+            ..purchasePrice = purchasePrice ?? product.purchasePrice
+            ..notes = 'Stok Habis Terjual';
+            
+          await db.stockLogs.put(outOfStockLog);
+          await outOfStockLog.product.save();
+        }
       }
     });
   }
@@ -113,7 +126,7 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
     if (logs.length > 1) {
       return true;
     } else if (logs.length == 1) {
-      return logs.first.notes != 'Stok Awal (Kalkulator Porsi)';
+      return logs.first.notes != 'Stok Masuk (Kalkulator Porsi)';
     }
     
     return false;

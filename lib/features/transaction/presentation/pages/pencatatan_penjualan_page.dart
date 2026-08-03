@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../stock/presentation/cubit/stock_cubit.dart';
 import '../../../stock/presentation/cubit/stock_state.dart';
@@ -127,7 +126,7 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                                 ),
-                                child: Text('Simpan', style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.bold)),
+                                child: Text('Simpan', style: AppTheme.bodyTextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),
@@ -153,10 +152,7 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(
-          'Pencatatan Penjualan',
-          style: GoogleFonts.syne(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Pencatatan Penjualan'),
       ),
       body: BlocListener<TransactionCubit, TransactionState>(
         listener: (context, state) {
@@ -204,7 +200,16 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                       itemBuilder: (context, index) {
                         final product = products[index];
                         return InkWell(
-                          onTap: () {
+                          onTap: product.stockQuantity <= 0 ? () {
+                            ScaffoldMessenger.of(context).removeCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Stok ${product.name} habis!'),
+                                backgroundColor: AppColors.error,
+                                duration: const Duration(seconds: 1),
+                              ),
+                            );
+                          } : () {
                             context.read<TransactionCubit>().addProductToCart(product);
                             ScaffoldMessenger.of(context).removeCurrentSnackBar();
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -245,9 +250,10 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Sisa: ${product.stockQuantity} ${product.unit}',
+                                    product.stockQuantity > 0 ? 'Sisa: ${product.stockQuantity} ${product.unit}' : 'Stok Habis',
                                     style: TextStyle(
                                       fontSize: 12,
+                                      fontWeight: product.stockQuantity > 0 ? FontWeight.normal : FontWeight.bold,
                                       color: product.stockQuantity > 0 ? AppColors.textMuted : AppColors.error,
                                     ),
                                   ),
@@ -284,7 +290,7 @@ class _PencatatanPenjualanPageState extends State<PencatatanPenjualanPage> {
               TextSpan(
                 children: [
                   TextSpan(text: '$itemCount', style: AppTheme.monoTextStyle(color: Colors.white)),
-                  TextSpan(text: ' Barang', style: GoogleFonts.syne(color: Colors.white, fontWeight: FontWeight.bold)),
+                  TextSpan(text: ' Barang', style: AppTheme.bodyTextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),

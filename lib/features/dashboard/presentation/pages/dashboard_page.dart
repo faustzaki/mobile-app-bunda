@@ -209,17 +209,30 @@ class _DashboardPageState extends State<DashboardPage> {
           )),
         ...data.recentActivities.map<Widget>((activity) {
           final isIncome = activity.isIncome;
+          final isStokHabis = activity.title == 'Stok Habis Terjual';
+          
+          Color avatarBgColor = isIncome ? AppColors.success.withValues(alpha: 0.1) : AppColors.secondary.withValues(alpha: 0.1);
+          Color iconColor = isIncome ? AppColors.success : AppColors.secondary;
+          IconData iconData = isIncome ? Icons.arrow_downward : Icons.inventory_2;
+          
+          if (isStokHabis) {
+            avatarBgColor = AppColors.success.withValues(alpha: 0.1);
+            iconColor = AppColors.success;
+            iconData = Icons.monetization_on;
+          }
+
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             elevation: 0,
             color: AppColors.surface,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: AppColors.border.withValues(alpha: 0.5))),
             child: ListTile(
+              onTap: () => _showActivityDetailBottomSheet(context, activity),
               leading: CircleAvatar(
-                backgroundColor: isIncome ? AppColors.success.withValues(alpha: 0.1) : AppColors.secondary.withValues(alpha: 0.1),
+                backgroundColor: avatarBgColor,
                 child: Icon(
-                  isIncome ? Icons.arrow_downward : Icons.inventory_2,
-                  color: isIncome ? AppColors.success : AppColors.secondary,
+                  iconData,
+                  color: iconColor,
                   size: 20,
                 ),
               ),
@@ -244,6 +257,98 @@ class _DashboardPageState extends State<DashboardPage> {
           );
         }).toList(),
       ],
+    );
+  }
+
+  void _showActivityDetailBottomSheet(BuildContext context, dynamic activity) {
+    if (activity.itemNames.isEmpty) return;
+    
+    final isIncome = activity.isIncome;
+    final isStokHabis = activity.title == 'Stok Habis Terjual';
+    
+    Color iconColor = isIncome ? AppColors.success : AppColors.secondary;
+    IconData iconData = isIncome ? Icons.arrow_downward : Icons.inventory_2;
+    
+    if (isStokHabis) {
+      iconColor = AppColors.success;
+      iconData = Icons.monetization_on;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      backgroundColor: AppColors.background,
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Detail ${activity.title}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text,
+                      ),
+                    ),
+                    Text(
+                      DateFormat('HH:mm').format(activity.timestamp),
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Divider(color: AppColors.border),
+                const SizedBox(height: 16),
+                ...activity.itemNames.map<Widget>((name) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12.0),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: iconColor.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            iconData,
+                            color: iconColor,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            name,
+                            style: const TextStyle(fontSize: 16, color: AppColors.text),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Tutup'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

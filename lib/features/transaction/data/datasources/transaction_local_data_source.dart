@@ -55,6 +55,20 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
               
             await db.stockLogs.put(log);
             await log.product.save();
+
+            // Extra log for out of stock
+            if (product.stockQuantity == 0) {
+              final outOfStockLog = StockLog()
+                ..product.value = product
+                ..timestamp = DateTime.now().add(const Duration(milliseconds: 1))
+                ..type = StockLogType.stockOut
+                ..quantity = 0
+                ..purchasePrice = product.purchasePrice
+                ..notes = 'Stok Habis Terjual';
+                
+              await db.stockLogs.put(outOfStockLog);
+              await outOfStockLog.product.save();
+            }
           }
         }
       }

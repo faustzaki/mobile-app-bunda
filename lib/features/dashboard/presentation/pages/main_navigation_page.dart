@@ -4,6 +4,9 @@ import 'dashboard_page.dart';
 import '../../../stock/presentation/pages/produk_daftar_page.dart';
 import '../../../transaction/presentation/pages/histori_transaksi_page.dart';
 import '../../../transaction/presentation/pages/pencatatan_penjualan_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubit/dashboard_cubit.dart';
+import '../../../stock/presentation/cubit/stock_cubit.dart';
 
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
@@ -31,6 +34,11 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
           setState(() {
             _currentIndex = index;
           });
+          if (index == 0) {
+            context.read<DashboardCubit>().loadDashboard();
+          } else if (index == 1) {
+            context.read<StockCubit>().loadProducts();
+          }
         },
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primary.withValues(alpha: 0.2),
@@ -53,11 +61,15 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         ],
       ),
       floatingActionButton: _currentIndex == 0 ? FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
+        onPressed: () async {
+          await Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const PencatatanPenjualanPage()),
           );
+          if (context.mounted) {
+            context.read<DashboardCubit>().loadDashboard();
+            context.read<StockCubit>().loadProducts();
+          }
         },
         backgroundColor: AppColors.secondary,
         child: const Icon(Icons.add, color: Colors.white),

@@ -19,11 +19,18 @@ class TransactionCubit extends Cubit<TransactionState> {
 
   // Cart operations
   void addProductToCart(Product product, {double quantity = 1.0}) {
+    if (product.stockQuantity <= 0) return;
+
     // Check if product already in cart
     final existingIndex = _cartItems.indexWhere((item) => item.productId == product.id);
     
     if (existingIndex >= 0) {
-      _cartItems[existingIndex].quantity = (_cartItems[existingIndex].quantity ?? 0) + quantity;
+      final newQty = (_cartItems[existingIndex].quantity ?? 0) + quantity;
+      if (newQty <= product.stockQuantity) {
+        _cartItems[existingIndex].quantity = newQty;
+      } else {
+        _cartItems[existingIndex].quantity = product.stockQuantity;
+      }
     } else {
       final item = TransactionItem()
         ..productId = product.id

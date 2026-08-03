@@ -4,7 +4,7 @@ import 'app_colors.dart';
 
 class AppTheme {
   static ThemeData get lightTheme {
-    final baseTextTheme = GoogleFonts.syneTextTheme();
+    final baseTextTheme = GoogleFonts.interTextTheme();
 
     return ThemeData(
       useMaterial3: true,
@@ -19,53 +19,63 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.background,
       textTheme: baseTextTheme.copyWith(
-        displayLarge: baseTextTheme.displayLarge?.copyWith(
+        displayLarge: GoogleFonts.hankenGrotesk(
           color: AppColors.text,
           fontSize: 32,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.64, // -0.02em tracking
           height: 1.2,
         ),
-        displayMedium: baseTextTheme.displayMedium?.copyWith(
+        displayMedium: GoogleFonts.hankenGrotesk(
           color: AppColors.text,
           fontSize: 24,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.48, // -0.02em tracking
           height: 1.25,
         ),
-        displaySmall: baseTextTheme.displaySmall?.copyWith(
+        displaySmall: GoogleFonts.hankenGrotesk(
           color: AppColors.text,
           fontSize: 20,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.40, // -0.02em tracking
           height: 1.3,
         ),
-        headlineMedium: baseTextTheme.headlineMedium?.copyWith(
+        headlineMedium: GoogleFonts.hankenGrotesk(
           color: AppColors.text,
           fontSize: 20,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.40,
         ),
-        titleLarge: baseTextTheme.titleLarge?.copyWith(
+        titleLarge: GoogleFonts.hankenGrotesk(
+          color: AppColors.text,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.40,
+        ),
+        titleMedium: GoogleFonts.inter(
           color: AppColors.text,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
-        bodyLarge: baseTextTheme.bodyLarge?.copyWith(
+        bodyLarge: GoogleFonts.inter(
           color: AppColors.text,
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          height: 1.6,
+          height: 1.5,
         ),
-        bodyMedium: baseTextTheme.bodyMedium?.copyWith(
+        bodyMedium: GoogleFonts.inter(
           color: AppColors.text,
           fontSize: 14,
           fontWeight: FontWeight.w400,
           height: 1.5,
         ),
-        labelLarge: baseTextTheme.labelLarge?.copyWith(
+        labelLarge: GoogleFonts.inter(
           color: AppColors.text,
           fontSize: 14,
           fontWeight: FontWeight.w500,
           height: 1.5,
         ),
-        bodySmall: baseTextTheme.bodySmall?.copyWith(
+        bodySmall: GoogleFonts.inter(
           color: AppColors.textMuted,
           fontSize: 12,
           fontWeight: FontWeight.w400,
@@ -117,7 +127,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.0),
           ),
-          textStyle: GoogleFonts.syne(
+          textStyle: GoogleFonts.inter(
             fontSize: 16.0,
             fontWeight: FontWeight.w600,
           ),
@@ -132,7 +142,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.0),
           ),
-          textStyle: GoogleFonts.syne(
+          textStyle: GoogleFonts.inter(
             fontSize: 16.0,
             fontWeight: FontWeight.w600,
           ),
@@ -146,7 +156,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.0),
           ),
-          textStyle: GoogleFonts.syne(
+          textStyle: GoogleFonts.inter(
             fontSize: 14.0,
             fontWeight: FontWeight.w600,
           ),
@@ -162,22 +172,54 @@ class AppTheme {
         foregroundColor: AppColors.text,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.syne(
+        titleTextStyle: GoogleFonts.hankenGrotesk(
           color: AppColors.text,
           fontSize: 20.0,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.40,
         ),
       ),
     );
   }
 
-  /// TextStyle helper for monospace numbers (prices, metrics, codes) using JetBrains Mono
+  /// TextStyle helper for heading/display texts using Hanken Grotesk (-0.02em letter spacing)
+  static TextStyle headingTextStyle({
+    double fontSize = 20.0,
+    FontWeight fontWeight = FontWeight.w700,
+    Color color = AppColors.text,
+    double? height,
+  }) {
+    return GoogleFonts.hankenGrotesk(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      letterSpacing: -0.02 * fontSize,
+      height: height,
+    );
+  }
+
+  /// TextStyle helper for body texts using Inter
+  static TextStyle bodyTextStyle({
+    double fontSize = 16.0,
+    FontWeight fontWeight = FontWeight.w400,
+    Color color = AppColors.text,
+    double? height,
+  }) {
+    return GoogleFonts.inter(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+    );
+  }
+
+  /// TextStyle helper for monospace numbers (prices, metrics, codes) using Roboto Mono
   static TextStyle monoTextStyle({
     double fontSize = 16.0,
-    FontWeight fontWeight = FontWeight.w600,
+    FontWeight fontWeight = FontWeight.w500,
     Color color = AppColors.text,
   }) {
-    return GoogleFonts.jetBrainsMono(
+    return GoogleFonts.robotoMono(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,

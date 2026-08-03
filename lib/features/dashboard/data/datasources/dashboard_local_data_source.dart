@@ -61,8 +61,8 @@ class DashboardLocalDataSourceImpl implements DashboardLocalDataSource {
     }
 
     // Get recent activities (last 5 from transactions and stock logs combined)
-    final recentTxs = await isar.transactions.where().sortByTimestampDesc().limit(5).findAll();
-    final recentStocks = await isar.stockLogs.where().sortByTimestampDesc().limit(5).findAll();
+    final recentTxs = await isar.transactions.where().sortByTimestampDesc().limit(15).findAll();
+    final recentStocks = await isar.stockLogs.where().sortByTimestampDesc().limit(15).findAll();
 
     final List<RecentActivity> activities = [];
     for (var tx in recentTxs) {
@@ -72,16 +72,34 @@ class DashboardLocalDataSourceImpl implements DashboardLocalDataSource {
         timestamp: tx.timestamp,
         amount: tx.totalAmount,
         isIncome: true,
+        itemNames: tx.items.map((e) => e.productName ?? 'Produk Tidak Dikenal').toList(),
       ));
     }
     
     for (var sl in recentStocks) {
+      if (sl.type == StockLogType.sale) continue;
+      
+      await sl.product.load(); // Load product link to get the name
+
+      String title = 'Mutasi Stok';
+      if (sl.type == StockLogType.stockIn) {
+        title = 'Stok Masuk';
+      } else if (sl.type == StockLogType.stockOut && (sl.notes == 'Stok Habis' || sl.notes == 'Stok Habis Terjual')) {
+        title = 'Stok Habis Terjual';
+      }
+
+      String subtitle = sl.notes ?? 'Update stok';
+      if (sl.type == StockLogType.stockIn && sl.notes == 'Stok Masuk (Kalkulator Porsi)') {
+        subtitle = 'Via Kalkulator Porsi';
+      }
+
       activities.add(RecentActivity(
-        title: sl.type == StockLogType.stockIn ? 'Stok Masuk' : sl.type == StockLogType.sale ? 'Barang Terjual' : 'Mutasi Stok',
-        subtitle: sl.notes ?? 'Update stok',
+        title: title,
+        subtitle: subtitle,
         timestamp: sl.timestamp,
         amount: null,
         isIncome: false,
+        itemNames: sl.product.value?.name != null ? [sl.product.value!.name] : [],
       ));
     }
 

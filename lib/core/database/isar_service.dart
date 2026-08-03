@@ -29,10 +29,23 @@ class IsarService {
         inspector: true,
       );
       
-      await DatabaseSeeder.seed(isar);
+      // Auto-detect & wipe old dummy data
+      final hasDummy = await isar.products.filter().nameEqualTo('Bayam Ikat').findFirst();
+      if (hasDummy != null) {
+        await isar.writeTxn(() async {
+          await isar.clear();
+        });
+        await DatabaseSeeder.seed(isar);
+      }
+
       return isar;
     }
     
     return Future.value(Isar.getInstance());
+  }
+
+  Future<void> clearAllData() async {
+    final isar = await db;
+    await DatabaseSeeder.clearData(isar);
   }
 }
