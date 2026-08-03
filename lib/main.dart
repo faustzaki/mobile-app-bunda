@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isar_community/isar.dart';
 
+import 'package:intl/date_symbol_data_local.dart';
+
 import 'core/theme/app_theme.dart';
 import 'core/database/isar_service.dart';
 
@@ -40,6 +42,7 @@ import 'features/transaction/presentation/cubit/transaction_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID', null);
   
   // Initialize Isar DB
   final isarService = IsarService();

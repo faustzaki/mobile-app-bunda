@@ -37,17 +37,20 @@ class StockLocalDataSourceImpl implements StockLocalDataSource {
   @override
   Future<void> addProduct(Product product) async {
     await db.writeTxn(() async {
+      final isNew = product.id == Isar.autoIncrement;
+      final existingStock = isNew ? 0.0 : (await db.products.get(product.id))?.stockQuantity ?? 0.0;
+      final diff = product.stockQuantity - existingStock;
+
       await db.products.put(product);
       
-      // Jika produk dibuat langsung dengan stok > 0 (misal dari Kalkulator Porsi)
-      if (product.stockQuantity > 0) {
+      if (diff > 0) {
         final log = StockLog()
           ..product.value = product
           ..timestamp = product.createdAt ?? DateTime.now()
           ..type = StockLogType.stockIn
-          ..quantity = product.stockQuantity
+          ..quantity = diff
           ..purchasePrice = product.purchasePrice
-          ..notes = 'Stok Masuk (Kalkulator Porsi)';
+          ..notes = isNew ? 'Stok Masuk (Kalkulator Porsi)' : 'Restok (Kalkulator Porsi)';
           
         await db.stockLogs.put(log);
         await log.product.save();
