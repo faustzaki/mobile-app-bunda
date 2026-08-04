@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'dashboard_page.dart';
 import '../../../stock/presentation/pages/produk_daftar_page.dart';
-import '../../../transaction/presentation/pages/histori_transaksi_page.dart';
+import '../../../ai_chat/presentation/pages/ai_chat_page.dart';
 import '../../../transaction/presentation/pages/pencatatan_penjualan_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/dashboard_cubit.dart';
@@ -18,28 +18,30 @@ class MainNavigationPage extends StatefulWidget {
 class _MainNavigationPageState extends State<MainNavigationPage> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = [
-    const DashboardPage(),
-    const ProdukDaftarPage(),
-    const HistoriTransaksiPage(),
-  ];
+  void _onSelectTab(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
+    if (index == 0) {
+      context.read<DashboardCubit>().loadDashboard();
+    } else if (index == 1) {
+      context.read<StockCubit>().loadProducts();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> pages = [
+      const DashboardPage(),
+      const ProdukDaftarPage(),
+      AiChatPage(onSelectTab: _onSelectTab),
+    ];
+
     return Scaffold(
-      body: _pages[_currentIndex],
+      body: pages[_currentIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-          if (index == 0) {
-            context.read<DashboardCubit>().loadDashboard();
-          } else if (index == 1) {
-            context.read<StockCubit>().loadProducts();
-          }
-        },
+        onDestinationSelected: _onSelectTab,
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primary.withValues(alpha: 0.2),
         destinations: const [
@@ -54,26 +56,28 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
             label: 'Stok',
           ),
           NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
-            label: 'Laporan',
+            icon: Icon(Icons.auto_awesome_outlined),
+            selectedIcon: Icon(Icons.auto_awesome),
+            label: 'Bunda AI',
           ),
         ],
       ),
-      floatingActionButton: _currentIndex == 0 ? FloatingActionButton(
-        onPressed: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const PencatatanPenjualanPage()),
-          );
-          if (context.mounted) {
-            context.read<DashboardCubit>().loadDashboard();
-            context.read<StockCubit>().loadProducts();
-          }
-        },
-        backgroundColor: AppColors.secondary,
-        child: const Icon(Icons.add, color: Colors.white),
-      ) : null,
+      floatingActionButton: _currentIndex == 0
+          ? FloatingActionButton(
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PencatatanPenjualanPage()),
+                );
+                if (context.mounted) {
+                  context.read<DashboardCubit>().loadDashboard();
+                  context.read<StockCubit>().loadProducts();
+                }
+              },
+              backgroundColor: AppColors.secondary,
+              child: const Icon(Icons.add, color: Colors.white),
+            )
+          : null,
     );
   }
 }

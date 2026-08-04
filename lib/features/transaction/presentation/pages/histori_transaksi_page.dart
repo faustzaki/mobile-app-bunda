@@ -397,37 +397,50 @@ class _HistoriTransaksiPageState extends State<HistoriTransaksiPage> {
                                               ...trx.items.map((item) {
                                                 return Padding(
                                                   padding: const EdgeInsets
-                                                      .symmetric(vertical: 4.0),
+                                                      .symmetric(vertical: 6.0),
                                                   child: Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.start,
                                                     children: [
-                                                      const Icon(
-                                                        Icons.circle,
-                                                        size: 6,
-                                                        color: AppColors.primary,
+                                                      const Padding(
+                                                        padding: EdgeInsets.only(
+                                                            top: 6.0),
+                                                        child: Icon(
+                                                          Icons.circle,
+                                                          size: 6,
+                                                          color: AppColors.primary,
+                                                        ),
                                                       ),
                                                       const SizedBox(width: 8),
                                                       Expanded(
-                                                        child: Text(
-                                                          item.productName ??
-                                                              '-',
-                                                          style: const TextStyle(
-                                                            fontSize: 14,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            color: AppColors.text,
-                                                          ),
+                                                        child: Column(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment.start,
+                                                          children: [
+                                                            Text(
+                                                              item.productName ??
+                                                                  '-',
+                                                              style: const TextStyle(
+                                                                fontSize: 14,
+                                                                fontWeight:
+                                                                    FontWeight.w600,
+                                                                color: AppColors.text,
+                                                              ),
+                                                            ),
+                                                            const SizedBox(height: 2),
+                                                            Text(
+                                                              '${item.quantity} pcs x ${CurrencyFormatter.formatRupiah(item.sellingPrice ?? 0)}',
+                                                              style:
+                                                                  AppTheme.monoTextStyle(
+                                                                fontSize: 12,
+                                                                color:
+                                                                    AppColors.textMuted,
+                                                              ),
+                                                            ),
+                                                          ],
                                                         ),
                                                       ),
-                                                      Text(
-                                                        '${item.quantity} pcs x ${CurrencyFormatter.formatRupiah(item.sellingPrice ?? 0)}',
-                                                        style:
-                                                            AppTheme.monoTextStyle(
-                                                          fontSize: 12,
-                                                          color:
-                                                              AppColors.textMuted,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 10),
+                                                      const SizedBox(width: 12),
                                                       Text(
                                                         CurrencyFormatter
                                                             .formatRupiah(
@@ -435,7 +448,7 @@ class _HistoriTransaksiPageState extends State<HistoriTransaksiPage> {
                                                                     0),
                                                         style:
                                                             AppTheme.monoTextStyle(
-                                                          fontSize: 13,
+                                                          fontSize: 14,
                                                           fontWeight:
                                                               FontWeight.bold,
                                                           color: AppColors.text,

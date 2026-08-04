@@ -1,6 +1,7 @@
 import 'package:isar_community/isar.dart';
 import '../../../../core/database/models/transaction.dart';
 import '../../../../core/database/models/stock_log.dart';
+import '../../../../core/database/models/user_profile.dart';
 import '../../domain/entities/dashboard_summary.dart';
 
 abstract class DashboardLocalDataSource {
@@ -106,8 +107,12 @@ class DashboardLocalDataSourceImpl implements DashboardLocalDataSource {
     activities.sort((a, b) => b.timestamp.compareTo(a.timestamp));
     final topActivities = activities.take(5).toList();
 
+    // Get user profile for greeting
+    final profile = await isar.userProfiles.get(1);
+    final ownerName = profile?.ownerName ?? 'Bunda';
+
     return DashboardSummary(
-      greeting: _getGreeting(now),
+      greeting: _getGreeting(now, ownerName),
       currentDate: _formatDate(now),
       totalOmzet: totalOmzet,
       totalItemsSold: totalItemsSold,
@@ -122,12 +127,12 @@ class DashboardLocalDataSourceImpl implements DashboardLocalDataSource {
     return days[weekday - 1];
   }
 
-  String _getGreeting(DateTime time) {
+  String _getGreeting(DateTime time, String ownerName) {
     final hour = time.hour;
-    if (hour < 11) return 'Pagi Bunda';
-    if (hour < 15) return 'Siang Bunda';
-    if (hour < 18) return 'Sore Bunda';
-    return 'Malam Bunda';
+    if (hour < 11) return 'Pagi $ownerName';
+    if (hour < 15) return 'Siang $ownerName';
+    if (hour < 18) return 'Sore $ownerName';
+    return 'Malam $ownerName';
   }
 
   String _formatDate(DateTime date) {

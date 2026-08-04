@@ -39,7 +39,18 @@ import 'features/transaction/domain/repositories/transaction_repository.dart';
 import 'features/transaction/domain/usecases/get_transactions.dart';
 import 'features/transaction/domain/usecases/record_transaction.dart';
 import 'features/transaction/presentation/cubit/transaction_cubit.dart';
+import 'features/transaction/presentation/cubit/weekly_report_cubit.dart';
 
+// Settings Modules
+import 'features/settings/data/datasources/settings_local_data_source.dart';
+import 'features/settings/data/repositories/settings_repository_impl.dart';
+import 'features/settings/domain/repositories/settings_repository.dart';
+import 'features/settings/presentation/cubit/settings_cubit.dart';
+
+// AI Chat Modules
+import 'features/ai_chat/domain/repositories/ai_repository.dart';
+import 'features/ai_chat/data/repositories/ai_repository_impl.dart';
+import 'features/ai_chat/presentation/cubit/ai_chat_cubit.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
@@ -48,13 +59,14 @@ void main() async {
   final isarService = IsarService();
   final isar = await isarService.db;
 
-  runApp(BundaApp(isar: isar));
+  runApp(BundaApp(isar: isar, isarService: isarService));
 }
 
 class BundaApp extends StatelessWidget {
   final Isar isar;
+  final IsarService isarService;
 
-  const BundaApp({super.key, required this.isar});
+  const BundaApp({super.key, required this.isar, required this.isarService});
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +96,17 @@ class BundaApp extends StatelessWidget {
             context.read<TransactionLocalDataSource>(),
           ),
         ),
+        RepositoryProvider<SettingsLocalDataSource>(
+          create: (context) => SettingsLocalDataSourceImpl(isarService),
+        ),
+        RepositoryProvider<SettingsRepository>(
+          create: (context) => SettingsRepositoryImpl(
+            context.read<SettingsLocalDataSource>(),
+          ),
+        ),
+        RepositoryProvider<AiRepository>(
+          create: (context) => AiRepositoryImpl(isar),
+        ),
         RepositoryProvider<GetStockLogs>(
           create: (context) => GetStockLogs(context.read<StockRepository>()),
         ),
@@ -112,6 +135,22 @@ class BundaApp extends StatelessWidget {
             create: (context) => TransactionCubit(
               getTransactionsUseCase: GetTransactions(context.read<TransactionRepository>()),
               recordTransactionUseCase: RecordTransaction(context.read<TransactionRepository>()),
+            ),
+          ),
+          BlocProvider<WeeklyReportCubit>(
+            create: (context) => WeeklyReportCubit(
+              getTransactionsUseCase: GetTransactions(context.read<TransactionRepository>()),
+            ),
+          ),
+          BlocProvider<SettingsCubit>(
+            create: (context) => SettingsCubit(
+              repository: context.read<SettingsRepository>(),
+            ),
+          ),
+          BlocProvider<AiChatCubit>(
+            create: (context) => AiChatCubit(
+              aiRepository: context.read<AiRepository>(),
+              isar: isar,
             ),
           ),
         ],

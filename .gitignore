@@ -47,3 +47,5 @@ app.*.map.json
 # Custom excludes
 .agents/
 /README.md
+.env
+lib/core/config/ai_config_local.dart

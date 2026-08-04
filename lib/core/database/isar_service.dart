@@ -6,6 +6,7 @@ import 'models/product.dart';
 import 'models/stock_log.dart';
 import 'models/transaction.dart';
 import 'models/chat_message.dart';
+import 'models/user_profile.dart';
 
 class IsarService {
   late Future<Isar> db;
@@ -24,6 +25,7 @@ class IsarService {
           StockLogSchema,
           TransactionSchema,
           ChatMessageSchema,
+          UserProfileSchema,
         ],
         directory: dir.path,
         inspector: true,
@@ -36,6 +38,14 @@ class IsarService {
           await isar.clear();
         });
         await DatabaseSeeder.seed(isar);
+      }
+
+      // Ensure default user profile exists
+      final profileCount = await isar.userProfiles.count();
+      if (profileCount == 0) {
+        await isar.writeTxn(() async {
+          await isar.userProfiles.put(UserProfile());
+        });
       }
 
       return isar;

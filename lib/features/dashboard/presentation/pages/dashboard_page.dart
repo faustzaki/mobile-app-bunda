@@ -7,6 +7,8 @@ import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
 import 'package:intl/intl.dart';
 import '../../../transaction/presentation/pages/histori_transaksi_page.dart';
+import '../../../transaction/presentation/pages/histori_mingguan_page.dart';
+import '../../../settings/presentation/pages/pengaturan_page.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -84,21 +86,41 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Widget _buildHeader(String greeting, String date) {
-    return Column(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          greeting,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: AppColors.text,
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              greeting,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              date,
+              style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          date,
-          style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+        IconButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PengaturanPage()),
+            ).then((_) {
+              if (mounted) {
+                // Reload dashboard when returning from settings
+                context.read<DashboardCubit>().loadDashboard();
+              }
+            });
+          },
+          icon: const Icon(Icons.settings_outlined, color: AppColors.text),
         ),
       ],
     );
@@ -135,37 +157,59 @@ class _DashboardPageState extends State<DashboardPage> {
           ],
         ),
         const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const HistoriMingguanPage()),
+              );
+            },
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              )
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Laba Bersih Minggu Ini',
-                style: TextStyle(color: Colors.white70),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  )
+                ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                CurrencyFormatter.formatRupiah(data.weeklyNetProfit),
-                style: AppTheme.monoTextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Laba Bersih Minggu Ini',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        CurrencyFormatter.formatRupiah(data.weeklyNetProfit),
+                        style: AppTheme.monoTextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: Colors.white70,
+                    size: 28,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ],
