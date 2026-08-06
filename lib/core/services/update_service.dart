@@ -72,10 +72,26 @@ class UpdateService {
     }
   }
   
-  static Stream<OtaEvent> downloadAndInstallUpdate(String downloadUrl) {
-    return OtaUpdate().execute(
-      downloadUrl,
-      destinationFilename: 'mobile_app_bunda_update.apk',
+  static Future<String> resolveDirectUrl(String url) async {
+    try {
+      final client = http.Client();
+      final request = http.Request('GET', Uri.parse(url))..followRedirects = false;
+      final response = await client.send(request);
+      if (response.statusCode == 302 || response.statusCode == 301 || response.statusCode == 307 || response.statusCode == 308) {
+        final redirectUrl = response.headers['location'];
+        if (redirectUrl != null && redirectUrl.isNotEmpty) {
+          return redirectUrl;
+        }
+      }
+    } catch (_) {}
+    return url;
+  }
+
+  static Stream<OtaEvent> downloadAndInstallUpdate(String downloadUrl) async* {
+    final directUrl = await resolveDirectUrl(downloadUrl);
+    yield* OtaUpdate().execute(
+      directUrl,
+      destinationFilename: 'bunda_update.apk',
     );
   }
 }

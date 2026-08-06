@@ -38,15 +38,22 @@ class _UpdateDialogState extends State<UpdateDialog> {
           if (mounted) {
             setState(() {
               if (event.status == OtaStatus.DOWNLOADING) {
+                _status = 'Mengunduh APK...';
                 _progress = '${event.value}%';
               } else if (event.status == OtaStatus.INSTALLING) {
-                _status = 'Membuka Installer...';
+                _status = 'Membuka installer Android...';
+                _progress = '100%';
               } else if (event.status == OtaStatus.ALREADY_RUNNING_ERROR) {
                 _status = 'Unduhan sudah berjalan.';
               } else if (event.status == OtaStatus.PERMISSION_NOT_GRANTED_ERROR) {
-                _status = 'Izin penyimpanan ditolak.';
+                _status = 'Izin instalasi ditolak. Buka Pengaturan HP > Akses Aplikasi Khusus > Izinkan Penginstalan Aplikasi Tidak Dikenal untuk Bunda+.';
+                _isDownloading = false;
+              } else if (event.status == OtaStatus.CHECKSUM_ERROR) {
+                _status = 'File APK tidak cocok/rusak. Silakan coba lagi.';
+                _isDownloading = false;
               } else if (event.status == OtaStatus.INTERNAL_ERROR) {
-                _status = 'Gagal mengunduh pembaruan.';
+                _status = 'Gagal mengunduh. Pastikan koneksi internet lancar & ruang memori cukup.';
+                _isDownloading = false;
               }
             });
           }
@@ -55,6 +62,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
           if (mounted) {
             setState(() {
               _status = 'Gagal mengunduh: $error';
+              _isDownloading = false;
             });
           }
         },
@@ -63,6 +71,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
       if (mounted) {
         setState(() {
           _status = 'Terjadi kesalahan sistem.';
+          _isDownloading = false;
         });
       }
     }

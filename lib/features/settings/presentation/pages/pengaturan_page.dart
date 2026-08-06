@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -23,10 +24,24 @@ class PengaturanPage extends StatefulWidget {
 }
 
 class _PengaturanPageState extends State<PengaturanPage> {
+  String _appVersion = '1.0.0';
+
   @override
   void initState() {
     super.initState();
     context.read<SettingsCubit>().loadProfile();
+    _loadAppVersion();
+  }
+
+  Future<void> _loadAppVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (mounted) {
+        setState(() {
+          _appVersion = info.version;
+        });
+      }
+    } catch (_) {}
   }
 
   void _showFaqGuideModal(BuildContext context) {
@@ -196,14 +211,14 @@ class _PengaturanPageState extends State<PengaturanPage> {
                         child: Column(
                           children: [
                             SvgPicture.asset(
-                              'assets/images/Logo dalam Bunda+.svg',
+                              'assets/images/Logo dalam Bunda+ Dark.svg',
                               width: 80,
                               height: 80,
                             ),
                             const SizedBox(height: 16),
                             Text('Bunda+', style: AppTheme.headingTextStyle(fontSize: 20)),
                             const SizedBox(height: 4),
-                            Text('Versi 1.0.0', style: AppTheme.bodyTextStyle(color: AppColors.textMuted)),
+                            Text('Versi $_appVersion', style: AppTheme.bodyTextStyle(color: AppColors.textMuted)),
                             const SizedBox(height: 12),
                             Text(
                               'Aplikasi Pencatatan Keuangan & Stok Sederhana untuk Usaha Rumahan & Pedagang Sayur.',
