@@ -95,10 +95,21 @@ class AiRepositoryImpl implements AiRepository {
         timestamp: DateTime.now(),
       );
     } catch (e) {
+      final errorStr = e.toString().toLowerCase();
+      final isNetworkError = errorStr.contains('socketexception') ||
+          errorStr.contains('clientexception') ||
+          errorStr.contains('failed host lookup') ||
+          errorStr.contains('network') ||
+          errorStr.contains('connection');
+
+      final messageText = isNetworkError
+          ? 'Maaf Bunda, HP sedang tidak terhubung ke internet. Bunda AI memerlukan koneksi internet untuk menjawab pesan. Namun tenang saja, fitur Kasir Cepat, Kelola Stok, & Kalkulator Porsi tetap 100% aktif dan aman digunakan secara offline! 🟢'
+          : 'Maaf Bunda, terjadi kendala saat Bunda AI mencoba menjawab. Silakan coba lagi sebentar ya!';
+
       return ChatMessage(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         sender: MessageSender.ai,
-        text: 'Maaf Bunda, terjadi kendala saat Bunda AI mencoba menjawab: ${e.toString()}',
+        text: messageText,
         timestamp: DateTime.now(),
       );
     }

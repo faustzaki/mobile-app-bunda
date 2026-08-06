@@ -47,6 +47,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 await context.read<DashboardCubit>().loadDashboard();
               },
               child: BlocBuilder<DashboardCubit, DashboardState>(
+                buildWhen: (previous, current) => previous != current,
                 builder: (context, state) {
                   if (state is DashboardLoading) {
                     return const Center(child: CircularProgressIndicator());

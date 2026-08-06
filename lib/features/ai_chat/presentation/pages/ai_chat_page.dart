@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,6 +10,7 @@ import '../../../stock/presentation/cubit/stock_cubit.dart';
 import '../../domain/entities/chat_message.dart';
 import '../cubit/ai_chat_cubit.dart';
 import '../cubit/ai_chat_state.dart';
+import '../widgets/ai_help_modal.dart';
 
 class AiChatPage extends StatefulWidget {
   final void Function(int tabIndex)? onSelectTab;
@@ -22,19 +25,134 @@ class _AiChatPageState extends State<AiChatPage> {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   String? _lastHandledSnackBarMsgId;
+  bool _isOnline = true;
+  bool _hasShownOfflineDialog = false;
+  Timer? _connectivityTimer;
 
   final List<String> _quickChips = [
-    '🥇 Produk paling laris minggu ini?',
-    '📦 Barang apa yang stoknya habis?',
-    '💰 Berapa untung bersih saya minggu ini?',
-    '🧮 Bantu hitungkan modal & porsi',
+    'Produk paling laris minggu ini?',
+    'Barang apa yang stoknya habis?',
+    'Berapa untung bersih saya minggu ini?',
+    'Bantu hitungkan modal & porsi',
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _checkConnectivity();
+    _connectivityTimer = Timer.periodic(const Duration(seconds: 10), (_) => _checkConnectivity());
+  }
+
+  @override
   void dispose() {
+    _connectivityTimer?.cancel();
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _checkConnectivity() async {
+    try {
+      final result = await InternetAddress.lookup('google.com').timeout(const Duration(seconds: 3));
+      final online = result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+      if (mounted && _isOnline != online) {
+        setState(() {
+          _isOnline = online;
+        });
+      }
+      if (!online) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _showOfflineDialog();
+        });
+      }
+    } catch (_) {
+      if (mounted && _isOnline != false) {
+        setState(() {
+          _isOnline = false;
+        });
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showOfflineDialog();
+      });
+    }
+  }
+
+  void _showOfflineDialog() {
+    if (!mounted || _hasShownOfflineDialog) return;
+    _hasShownOfflineDialog = true;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          icon: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.orange.shade50,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.wifi_off_rounded,
+              color: Colors.orange.shade800,
+              size: 32,
+            ),
+          ),
+          title: const Text(
+            'HP Sedang Offline',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Silakan nyalakan Wi-Fi atau Data Seluler untuk menggunakan fitur cerdas Bunda AI.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Fitur Kasir Cepat, Kelola Stok, & Kalkulator tetap 100% aktif offline.',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Mengerti', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _scrollToBottom() {
@@ -59,6 +177,10 @@ class _AiChatPageState extends State<AiChatPage> {
 
     context.read<AiChatCubit>().sendMessage(text);
     _scrollToBottom();
+  }
+
+  void _showAiHelpModal(BuildContext context) {
+    AiHelpModal.show(context, onSelectPrompt: _handleSend);
   }
 
   @override
@@ -96,13 +218,45 @@ class _AiChatPageState extends State<AiChatPage> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Text(
-                  'Bunda AI',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Bunda AI',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _isOnline ? Colors.green : Colors.orange,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _isOnline ? 'Online (Gemini)' : 'Offline (Kasir Tetap Aktif)',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: _isOnline ? AppColors.primary : Colors.orange.shade900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),
             actions: [
+              IconButton(
+                icon: const Icon(Icons.info_outline_rounded, color: AppColors.primary),
+                tooltip: 'Panduan & Perintah Bunda AI',
+                onPressed: () => _showAiHelpModal(context),
+              ),
               IconButton(
                 icon: const Icon(Icons.cleaning_services_rounded, color: AppColors.textMuted),
                 tooltip: 'Bersihkan Percakapan',

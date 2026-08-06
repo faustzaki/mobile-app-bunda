@@ -10,6 +10,11 @@ import '../../../../core/theme/app_theme.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 
+import '../../../../core/services/update_service.dart';
+import '../../../../core/widgets/update_dialog.dart';
+
+import '../widgets/faq_guide_modal.dart';
+
 class PengaturanPage extends StatefulWidget {
   const PengaturanPage({super.key});
 
@@ -24,85 +29,8 @@ class _PengaturanPageState extends State<PengaturanPage> {
     context.read<SettingsCubit>().loadProfile();
   }
 
-  void _showTutorial(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
-          ),
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Panduan Penggunaan',
-                style: AppTheme.headingTextStyle(fontSize: 20),
-              ),
-              const SizedBox(height: 16),
-              _buildTutorialItem(
-                Icons.calculate_outlined,
-                'Kalkulator Porsi',
-                'Hitung modal dan harga jual per pcs/gram dengan akurat.',
-              ),
-              _buildTutorialItem(
-                Icons.point_of_sale_outlined,
-                'Kasir / Pencatatan',
-                'Catat penjualan harian dengan cepat, otomatis potong stok.',
-              ),
-              _buildTutorialItem(
-                Icons.inventory_2_outlined,
-                'Kelola Stok',
-                'Tambah atau edit daftar produk sayuran yang Bunda jual.',
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Mengerti'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildTutorialItem(IconData icon, String title, String desc) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withAlpha(25),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: AppColors.primary),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppTheme.bodyTextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(desc, style: AppTheme.bodyTextStyle(fontSize: 14, color: AppColors.textMuted)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+  void _showFaqGuideModal(BuildContext context) {
+    FaqGuideModal.show(context);
   }
 
   @override
@@ -229,9 +157,38 @@ class _PengaturanPageState extends State<PengaturanPage> {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.help_outline, color: AppColors.primary),
-                        title: const Text('Panduan Penggunaan'),
+                        title: const Text('Panduan Penggunaan & FAQ'),
+                        subtitle: const Text('Tanya jawab umum & petunjuk operasional'),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _showTutorial(context),
+                        onTap: () => _showFaqGuideModal(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.system_update_rounded, color: AppColors.primary),
+                        title: const Text('Cek Pembaruan Aplikasi'),
+                        subtitle: const Text('Unduh versi terbaru secara langsung'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () async {
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (ctx) => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+                          );
+                          final releaseInfo = await UpdateService.checkUpdate();
+                          if (context.mounted) {
+                            Navigator.pop(context); // close loading
+                            if (releaseInfo != null && releaseInfo.hasUpdate) {
+                              UpdateDialog.show(context, releaseInfo);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Aplikasi Anda sudah versi terbaru.'),
+                                  backgroundColor: AppColors.success,
+                                ),
+                              );
+                            }
+                          }
+                        },
                       ),
                       const Divider(height: 1),
                       Padding(

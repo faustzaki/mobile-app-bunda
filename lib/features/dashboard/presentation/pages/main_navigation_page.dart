@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/services/update_service.dart';
+import '../../../../core/widgets/update_dialog.dart';
 import 'dashboard_page.dart';
 import '../../../stock/presentation/pages/produk_daftar_page.dart';
 import '../../../ai_chat/presentation/pages/ai_chat_page.dart';
@@ -17,6 +19,21 @@ class MainNavigationPage extends StatefulWidget {
 
 class _MainNavigationPageState extends State<MainNavigationPage> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForUpdates();
+    });
+  }
+
+  Future<void> _checkForUpdates() async {
+    final releaseInfo = await UpdateService.checkUpdate();
+    if (releaseInfo != null && releaseInfo.hasUpdate && mounted) {
+      UpdateDialog.show(context, releaseInfo);
+    }
+  }
 
   void _onSelectTab(int index) {
     setState(() {

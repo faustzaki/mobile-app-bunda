@@ -30,7 +30,6 @@ import 'features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'features/dashboard/domain/usecases/get_dashboard_summary.dart';
 import 'features/dashboard/presentation/cubit/dashboard_cubit.dart';
-import 'features/dashboard/presentation/pages/main_navigation_page.dart';
 
 // Transaction Modules
 import 'features/transaction/data/datasources/transaction_local_data_source.dart';
@@ -46,6 +45,8 @@ import 'features/settings/data/datasources/settings_local_data_source.dart';
 import 'features/settings/data/repositories/settings_repository_impl.dart';
 import 'features/settings/domain/repositories/settings_repository.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
+
+import 'features/splash/presentation/pages/splash_page.dart';
 
 // AI Chat Modules
 import 'features/ai_chat/domain/repositories/ai_repository.dart';
@@ -157,7 +158,7 @@ class BundaApp extends StatelessWidget {
         child: MaterialApp(
           title: 'Bunda+',
           theme: AppTheme.lightTheme,
-          home: const MainNavigationPage(),
+          home: const SplashPage(),
           debugShowCheckedModeBanner: false,
         ),
       ),
